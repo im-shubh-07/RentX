@@ -1,0 +1,57 @@
+<% layout("/layouts/guestBoilerplate") %>
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5">
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+
+                <h3 class="fw-bold text-center mb-1">Welcome Back!</h3>
+                <p class="text-secondary small text-center mb-4">
+                    Login to access your rentals, escrow wallet & equipment
+                </p>
+
+                <!-- Login Form -->
+                <form action="/login" method="POST">
+
+                    <!-- Email Address -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label small fw-semibold">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                            <input type="email" id="email" name="email" class="form-control"
+                                placeholder="rahul@example.com" required>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-4">
+                        <label for="password" class="form-label small fw-semibold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                            <input type="password" id="password" name="password" class="form-control"
+                                placeholder="Enter your password" required>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold py-3 shadow-sm mb-3">
+                        Login to RentX →
+                    </button>
+                </form>
+
+                <!-- Register Link -->
+                <div class="text-center mt-3">
+                    <p class="text-secondary small mb-0">
+                        Don't have an account yet?
+                        <a href="/registration" class="text-primary fw-bold text-decoration-none">Create an account</a>
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Trust Badge -->
+            <div class="text-center text-secondary small mt-3">
+                <i class="bi bi-shield-lock-fill text-success me-1"></i> Smart Escrow & DigiLocker Secured Platform
+            </div>
+
+        </div>
+    </div>

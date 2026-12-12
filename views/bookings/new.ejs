@@ -1,0 +1,145 @@
+<% layout("/layouts/guestBoilerplate") %>
+
+    <div class="row justify-content-center my-4">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                <h4 class="fw-bold text-dark mb-1">Book Equipment</h4>
+                <p class="text-secondary small mb-3">Protected with RentX Smart Escrow Vault</p>
+
+                <!-- Product Card Preview -->
+                <div class="p-3 bg-light rounded-3 border mb-3 d-flex align-items-center gap-3">
+                    <img src="<%= (asset.images && asset.images[0]) || 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=200' %>"
+                        class="rounded-3 border" style="width: 75px; height: 75px; object-fit: cover;"
+                        alt="<%= asset.title %>">
+                    <div>
+                        <h6 class="fw-bold text-dark mb-1">
+                            <%= asset.title %>
+                        </h6>
+                        <small class="text-secondary d-block">
+                            Rent: ₹<%= asset.pricePerDay %>/day &bull; Deposit: ₹<%= asset.securityDeposit %>
+                        </small>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle small mt-1">
+                            <i class="bi bi-box-seam me-1"></i> Available Stock: <%= asset.quantity || 1 %> unit(s)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Booking Form -->
+                <form action="/bookings" method="POST" id="bookingForm">
+                    <input type="hidden" name="assetId" value="<%= asset._id %>">
+                    <input type="hidden" name="dailyRate" id="dailyRate" value="<%= asset.pricePerDay %>">
+                    <input type="hidden" name="securityDeposit" id="securityDeposit"
+                        value="<%= asset.securityDeposit %>">
+
+                    <!-- 📦 1. QUANTITY SELECTION (Guest kitna unit chahta hai) -->
+                    <div class="mb-3">
+                        <label for="quantity" class="form-label small fw-bold text-dark d-flex justify-content-between">
+                            <span>Quantity Needed:</span>
+                            <span class="text-muted fw-normal">(Max available: <%= asset.quantity || 1 %>)</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-boxes"></i></span>
+                            <input type="number" id="quantity" name="quantity" class="form-control fw-bold" min="1"
+                                max="<%= asset.quantity || 1 %>" value="1" required oninput="calculateTotal()">
+                        </div>
+                        <small class="text-muted">Aap is item ki 1 se lekar <%= asset.quantity || 1 %> tak units book
+                                kar sakte hain.</small>
+                    </div>
+
+                    <!-- 2. RENTAL DATES -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-dark">Start Date</label>
+                            <input type="date" name="startDate" id="startDate" class="form-control" required
+                                onchange="calculateTotal()">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-dark">End Date</label>
+                            <input type="date" name="endDate" id="endDate" class="form-control" required
+                                onchange="calculateTotal()">
+                        </div>
+                    </div>
+
+                    <!-- 3. LIVE FINANCIAL BREAKDOWN SUMMARY BOX -->
+                    <div class="p-3 bg-light rounded-3 border mb-3">
+                        <div class="d-flex justify-content-between text-secondary small mb-1">
+                            <span>Rental Cost (<span id="daysCount">1</span> day(s) &times; <span id="qtyCount">1</span>
+                                unit):</span>
+                            <span class="text-dark fw-bold" id="rentDisplay">₹<%= asset.pricePerDay %></span>
+                        </div>
+                        <div class="d-flex justify-content-between text-secondary small mb-1">
+                            <span>Refundable Deposit (<span id="depQtyCount">1</span> unit):</span>
+                            <span class="text-primary fw-bold" id="depositDisplay">₹<%= asset.securityDeposit %></span>
+                        </div>
+                        <div class="d-flex justify-content-between text-secondary small mb-2">
+                            <span>Platform Escrow Protection:</span>
+                            <span class="text-dark">₹199</span>
+                        </div>
+                        <div class="d-flex justify-content-between border-top pt-2 fw-bold">
+                            <span class="text-dark">Total Payable into Escrow:</span>
+                            <span class="text-success fs-5" id="totalDisplay">₹<%= asset.pricePerDay +
+                                    asset.securityDeposit + 199 %></span>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary btn-lg fw-bold w-100 py-3 rounded-3 shadow-sm">
+                        <i class="bi bi-send-check me-1"></i> Send Booking Request to Host &rarr;
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Minimum start & end date cannot be in the past
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById("startDate").min = today;
+        document.getElementById("endDate").min = today;
+
+        // Default dates: Today and Tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById("startDate").value = today;
+        document.getElementById("endDate").value = tomorrow.toISOString().split('T')[0];
+
+        // Live Auto-Calculation Script
+        function calculateTotal() {
+            const startVal = document.getElementById("startDate").value;
+            const endVal = document.getElementById("endDate").value;
+            const maxStock = Number("<%= asset.quantity || 1 %>");
+
+            let qty = Number(document.getElementById("quantity").value) || 1;
+            if (qty < 1) qty = 1;
+            if (qty > maxStock) {
+                qty = maxStock;
+                document.getElementById("quantity").value = maxStock;
+            }
+
+            const dailyRate = Number(document.getElementById("dailyRate").value) || 0;
+            const depositRate = Number(document.getElementById("securityDeposit").value) || 0;
+
+            let days = 1;
+            if (startVal && endVal) {
+                const start = new Date(startVal);
+                const end = new Date(endVal);
+                if (end >= start) {
+                    days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) || 1;
+                }
+            }
+
+            const rentalTotal = dailyRate * days * qty;
+            const depositTotal = depositRate * qty;
+            const grandTotal = rentalTotal + depositTotal + 199;
+
+            document.getElementById("daysCount").innerText = days;
+            document.getElementById("qtyCount").innerText = qty;
+            document.getElementById("depQtyCount").innerText = qty;
+            document.getElementById("rentDisplay").innerText = "₹" + rentalTotal;
+            document.getElementById("depositDisplay").innerText = "₹" + depositTotal;
+            document.getElementById("totalDisplay").innerText = "₹" + grandTotal;
+        }
+
+        // Run once on load
+        calculateTotal();
+    </script>

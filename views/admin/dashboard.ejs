@@ -1,0 +1,397 @@
+<% layout("/layouts/adminBoilerplate") %>
+
+    <div class="container-fluid py-2">
+        <!-- Header Banner -->
+        <div
+            class="d-flex flex-wrap justify-content-between align-items-center pb-4 mb-4 border-bottom border-secondary border-opacity-25 gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-danger bg-opacity-25 text-danger border border-danger-subtle px-2 py-1">
+                        <i class="bi bi-shield-fill-check me-1"></i>SUPERADMIN
+                    </span>
+                    <span class="text-secondary">•</span>
+                    <span class="text-success small fw-semibold"><i class="bi bi-broadcast me-1"></i>Smart Escrow Vault:
+                        Active</span>
+                </div>
+                <h2 class="fw-bold text-white mt-2 mb-0">Platform Overview & Escrow Operations</h2>
+                <p class="text-secondary small mb-0 mt-1">Real-time control over Escrow contracts, equipment
+                    verification, and payouts.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/assets" class="btn btn-outline-light btn-sm px-3 fw-semibold">
+                    <i class="bi bi-eye me-1"></i> Marketplace
+                </a>
+            </div>
+        </div>
+
+        <!-- 4 High-Level Metric Cards -->
+        <div class="row g-3 mb-4">
+            <!-- Total Platform Users -->
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="admin-card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-secondary small fw-semibold text-uppercase">Total Users</div>
+                            <h3 class="fw-bold text-white mt-1 mb-0">
+                                <%= stats.totalUsers %>
+                            </h3>
+                            <small class="text-info mt-1 d-block">
+                                <i class="bi bi-person-badge me-1"></i>
+                                <%= stats.hostsCount %> Hosts | <%= stats.guestsCount %> Guests
+                            </small>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-3">
+                            <i class="bi bi-people-fill fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Listed Equipments -->
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="admin-card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-secondary small fw-semibold text-uppercase">Total Equipments</div>
+                            <h3 class="fw-bold text-white mt-1 mb-0">
+                                <%= stats.totalAssets %>
+                            </h3>
+                            <small class="text-success mt-1 d-block">
+                                <i class="bi bi-check-circle me-1"></i>P2P Inventory Live
+                            </small>
+                        </div>
+                        <div class="bg-success bg-opacity-10 text-success p-3 rounded-3">
+                            <i class="bi bi-box-seam-fill fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Escrow Locked -->
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="admin-card p-3 h-100 border border-warning border-opacity-50">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-secondary small fw-semibold text-uppercase">Escrow Vault Locked</div>
+                            <h3 class="fw-bold text-warning mt-1 mb-0">₹<%=
+                                    stats.activeEscrowVault.toLocaleString('en-IN') %>
+                            </h3>
+                            <small class="text-warning-emphasis mt-1 d-block">
+                                <i class="bi bi-lock-fill me-1"></i>
+                                <%= stats.activeBookingsCount %> Active Contracts
+                            </small>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-3">
+                            <i class="bi bi-safe-fill fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Platform Commission / Revenue -->
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="admin-card p-3 h-100 border border-success border-opacity-50">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-secondary small fw-semibold text-uppercase">Platform Revenue</div>
+                            <h3 class="fw-bold text-success mt-1 mb-0">₹<%=
+                                    stats.platformRevenue.toLocaleString('en-IN') %>
+                            </h3>
+                            <small class="text-secondary mt-1 d-block">
+                                <i class="bi bi-graph-up-arrow me-1"></i>₹199 / Rental
+                            </small>
+                        </div>
+                        <div class="bg-success bg-opacity-10 text-success p-3 rounded-3">
+                            <i class="bi bi-cash-coin fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-pills mb-4 gap-2 bg-dark p-2 rounded-3 border border-secondary border-opacity-25"
+            id="adminTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active fw-semibold text-white px-4" id="escrow-tab" data-bs-toggle="pill"
+                    data-bs-target="#escrow-pane" type="button">
+                    <i class="bi bi-shield-check me-2"></i>Escrow Contracts & Disputes (<%= bookings.length %>)
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold text-white px-4" id="assets-tab" data-bs-toggle="pill"
+                    data-bs-target="#assets-pane" type="button">
+                    <i class="bi bi-boxes me-2"></i>Equipment Approvals & Listings (<%= assets.length %>)
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-semibold text-white px-4" id="users-tab" data-bs-toggle="pill"
+                    data-bs-target="#users-pane" type="button">
+                    <i class="bi bi-people me-2"></i>Users & KYC Verification (<%= users.length %>)
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Contents -->
+        <div class="tab-content">
+            <!-- 1. ESCROW TAB -->
+            <div class="tab-pane fade show active" id="escrow-pane">
+                <div class="admin-card overflow-hidden">
+                    <div class="p-3 border-bottom border-secondary border-opacity-25">
+                        <h5 class="fw-bold text-white mb-0">Escrow Contracts & Dispute Control</h5>
+                    </div>
+                    <% if (bookings.length===0) { %>
+                        <div class="p-5 text-center text-secondary">No booking transactions yet.</div>
+                        <% } else { %>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover table-dark-custom align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Tx ID</th>
+                                            <th>Equipment</th>
+                                            <th>Guest</th>
+                                            <th>Host</th>
+                                            <th>Total Paid</th>
+                                            <th>Escrow Vault</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Admin Overrides / Payout</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% bookings.forEach(booking=> { %>
+                                            <tr>
+                                                <td><span class="badge bg-secondary font-monospace">#<%=
+                                                            booking._id.toString().slice(-6) %></span></td>
+                                                <td class="fw-bold text-white">
+                                                    <%= booking.assetTitle %>
+                                                </td>
+                                                <td>
+                                                    <%= booking.guest ? booking.guest.name : (booking.guestName
+                                                        || 'Guest' ) %>
+                                                </td>
+                                                <td>
+                                                    <%= booking.host ? booking.host.name : 'Host' %>
+                                                </td>
+                                                <td class="fw-bold text-white">₹<%= booking.totalPaid %>
+                                                </td>
+                                                <td>
+                                                    <% if (booking.escrowStatus==='held_in_escrow' ) { %>
+                                                        <span class="badge bg-warning text-dark"><i
+                                                                class="bi bi-lock-fill me-1"></i>Locked</span>
+                                                        <% } else if (booking.escrowStatus==='released_to_host' ) { %>
+                                                            <span class="badge bg-success"><i
+                                                                    class="bi bi-check2-all me-1"></i>Released to
+                                                                Host</span>
+                                                            <% } else if (booking.escrowStatus==='unpaid' ) { %>
+                                                                <span class="badge bg-secondary">Unpaid</span>
+                                                                <% } else { %>
+                                                                    <span class="badge bg-info text-dark"><i
+                                                                            class="bi bi-arrow-return-left me-1"></i>Refunded</span>
+                                                                    <% } %>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-dark border border-secondary text-uppercase">
+                                                        <%= booking.bookingStatus.replace(/_/g, ' ' ) %>
+                                                    </span>
+                                                </td>
+                                                <td class="text-end">
+                                                    <% if (booking.bookingStatus==='return_inspection_passed' ) { %>
+                                                        <!-- Inspection Pass ho chuki hai, Admin Payout Release karega -->
+                                                        <form
+                                                            action="/admin/bookings/<%= booking._id %>/release-final-escrow"
+                                                            method="POST" class="d-inline"
+                                                            onsubmit="return confirm('Host passed inspection. Release rental payout to host and refund deposit to guest?');">
+                                                            <button type="submit"
+                                                                class="btn btn-success btn-sm fw-bold">
+                                                                <i class="bi bi-cash-stack me-1"></i> Release Payout &
+                                                                Refund
+                                                            </button>
+                                                        </form>
+                                                        <% } else if (booking.escrowStatus==='held_in_escrow' ) { %>
+                                                            <form
+                                                                action="/admin/bookings/<%= booking._id %>/escrow-release"
+                                                                method="POST" class="d-inline"
+                                                                onsubmit="return confirm('Force release to host?');">
+                                                                <button type="submit"
+                                                                    class="btn btn-outline-success btn-sm me-1">Pay
+                                                                    Host</button>
+                                                            </form>
+                                                            <form
+                                                                action="/admin/bookings/<%= booking._id %>/escrow-refund"
+                                                                method="POST" class="d-inline"
+                                                                onsubmit="return confirm('Force refund to guest?');">
+                                                                <button type="submit"
+                                                                    class="btn btn-outline-danger btn-sm">Refund
+                                                                    Guest</button>
+                                                            </form>
+                                                            <% } else { %>
+                                                                <span class="text-secondary small"><i
+                                                                        class="bi bi-check-circle me-1"></i>Settled</span>
+                                                                <% } %>
+                                                </td>
+                                            </tr>
+                                            <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <% } %>
+                </div>
+            </div>
+
+            <!-- 2. ASSETS APPROVALS & LISTINGS TAB -->
+            <div class="tab-pane fade" id="assets-pane">
+                <div class="admin-card overflow-hidden">
+                    <div class="p-3 border-bottom border-secondary border-opacity-25">
+                        <h5 class="fw-bold text-white mb-0">Platform Equipment Approvals & Inventory</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover table-dark-custom align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Category</th>
+                                    <th>Host</th>
+                                    <th>Price / Day</th>
+                                    <th>Deposit</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Admin Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% assets.forEach(item=> { %>
+                                    <tr>
+                                        <td class="fw-bold text-white">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img src="<%= item.images && item.images.length ? item.images[0] : 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=200' %>"
+                                                    class="rounded-2 border border-secondary"
+                                                    style="width: 40px; height: 40px; object-fit: cover;">
+                                                <div>
+                                                    <div>
+                                                        <%= item.title %>
+                                                    </div>
+                                                    <small class="text-secondary">
+                                                        <%= item.location.city %>
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><span class="badge bg-secondary">
+                                                <%= item.category %>
+                                            </span></td>
+                                        <td>
+                                            <%= item.host ? item.host.name : 'Unknown Host' %>
+                                        </td>
+                                        <td class="text-success fw-bold">₹<%= item.pricePerDay %>
+                                        </td>
+                                        <td>₹<%= item.securityDeposit %>
+                                        </td>
+                                        <td>
+                                            <% if (item.status==='pending_approval' ) { %>
+                                                <span class="badge bg-warning text-dark"><i
+                                                        class="bi bi-clock-history me-1"></i>Pending Verification</span>
+                                                <% } else if (item.status==='published' ) { %>
+                                                    <span class="badge bg-success"><i
+                                                            class="bi bi-check-circle me-1"></i>Published</span>
+                                                    <% } else { %>
+                                                        <span class="badge bg-danger">Rejected</span>
+                                                        <% } %>
+                                        </td>
+                                        <td class="text-end">
+                                            <div class="d-flex justify-content-end gap-1">
+                                                <% if (item.status==='pending_approval' ) { %>
+                                                    <form action="/admin/assets/<%= item._id %>/approve" method="POST"
+                                                        class="d-inline">
+                                                        <button type="submit"
+                                                            class="btn btn-success btn-sm px-2 fw-bold"
+                                                            title="Approve & Publish">
+                                                            <i class="bi bi-check-lg me-1"></i> Approve
+                                                        </button>
+                                                    </form>
+                                                    <form action="/admin/assets/<%= item._id %>/reject" method="POST"
+                                                        class="d-inline">
+                                                        <button type="submit"
+                                                            class="btn btn-outline-danger btn-sm px-2 fw-semibold"
+                                                            title="Reject Listing">
+                                                            Reject
+                                                        </button>
+                                                    </form>
+                                                    <% } %>
+                                                        <form action="/admin/assets/<%= item._id %>/delete"
+                                                            method="POST" class="d-inline"
+                                                            onsubmit="return confirm('Remove listing permanently?');">
+                                                            <button type="submit"
+                                                                class="btn btn-outline-secondary btn-sm"
+                                                                title="Delete"><i
+                                                                    class="bi bi-trash3-fill"></i></button>
+                                                        </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. USERS TAB -->
+            <div class="tab-pane fade" id="users-pane">
+                <div class="admin-card overflow-hidden">
+                    <div class="p-3 border-bottom border-secondary border-opacity-25">
+                        <h5 class="fw-bold text-white mb-0">Users & KYC Directory</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover table-dark-custom align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>KYC Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% users.forEach(u=> { %>
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold text-white">
+                                                <%= u.name %>
+                                            </div>
+                                            <small class="text-secondary">
+                                                <%= u.email %>
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <span
+                                                class="badge bg-<%= u.role === 'admin' ? 'danger' : (u.role === 'host' ? 'primary' : 'info') %>">
+                                                <%= u.role.toUpperCase() %>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span
+                                                class="badge bg-<%= u.kycStatus === 'verified' ? 'success' : 'warning text-dark' %>">
+                                                <%= u.kycStatus || 'pending' %>
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <% if (u.role !=='admin' ) { %>
+                                                <form action="/admin/users/<%= u._id %>/toggle-kyc" method="POST"
+                                                    class="d-inline">
+                                                    <button type="submit"
+                                                        class="btn btn-outline-<%= u.kycStatus === 'verified' ? 'secondary' : 'success' %> btn-sm">
+                                                        <%= u.kycStatus==='verified' ? 'Revoke KYC' : 'Verify KYC' %>
+                                                    </button>
+                                                </form>
+                                                <% } else { %>
+                                                    <span class="text-secondary small">Admin Protected</span>
+                                                    <% } %>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

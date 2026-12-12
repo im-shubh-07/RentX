@@ -1,0 +1,30 @@
+/* Custom CSS for RentX Platform */
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+/* Role Selection Box Styling */
+.role-box {
+    border: 2px solid #e2e8f0;
+    transition: all 0.25s ease-in-out;
+}
+
+.role-box:hover {
+    border-color: #0d6efd;
+    background-color: #f0f7ff;
+}
+
+.role-box.active-guest {
+    border-color: #0d6efd !important;
+    background-color: #f0f7ff !important;
+}
+
+.role-box.active-host {
+    border-color: #198754 !important;
+    background-color: #f0fff4 !important;
+}

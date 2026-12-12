@@ -1,0 +1,112 @@
+<% layout("/layouts/guestBoilerplate") %>
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                <h3 class="fw-bold text-center mb-1">Create Account</h3>
+                <p class="text-secondary small text-center mb-4">
+                    Register with DigiLocker / Aadhaar identity verification
+                </p>
+                <form action="/registration" method="POST" class="needs-validation" novalidate>
+                    <!-- 1. CHOOSE ROLE (Guest vs Host) -->
+                    <label class="form-label fw-bold small text-muted text-uppercase mb-2">
+                        1. Choose Your Role
+                    </label>
+                    <div class="row g-3 mb-4">
+                        <!-- Guest Option -->
+                        <div class="col-6">
+                            <input type="radio" class="btn-check" name="role" id="roleGuest" value="guest" checked>
+                            <label class="btn btn-outline-primary w-100 h-100 p-3 rounded-4 text-center"
+                                for="roleGuest">
+                                <i class="bi bi-person-fill fs-1 mb-1 d-block"></i>
+                                <span class="fw-bold d-block fs-6">Guest</span>
+                                <small class="opacity-75 d-block" style="font-size: 0.75rem;">Rent equipment</small>
+                            </label>
+                        </div>
+
+                        <!-- Host Option -->
+                        <div class="col-6">
+                            <input type="radio" class="btn-check" name="role" id="roleHost" value="host">
+                            <label class="btn btn-outline-success w-100 h-100 p-3 rounded-4 text-center" for="roleHost">
+                                <i class="bi bi-shop fs-1 mb-1 d-block"></i>
+                                <span class="fw-bold d-block fs-6">Host</span>
+                                <small class="opacity-75 d-block" style="font-size: 0.75rem;">List & earn</small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 2. USER DETAILS -->
+                    <label class="form-label fw-bold small text-muted text-uppercase mb-2">
+                        2. Basic Details
+                    </label>
+                    <div class="mb-3">
+                        <label for="name" class="form-label small fw-semibold">Full Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                            <input type="text" id="name" name="name" class="form-control" placeholder="Rahul Kumar"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label small fw-semibold">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                            <input type="email" id="email" name="email" class="form-control"
+                                placeholder="rahul@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label small fw-semibold">Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-phone"></i></span>
+                            <input type="tel" id="phone" name="phone" class="form-control" placeholder="+91 98765 43210"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label small fw-semibold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                            <input type="password" id="password" name="password" class="form-control"
+                                placeholder="Min. 6 characters" minlength="6" required>
+                        </div>
+                    </div>
+
+                    <!-- 3. AADHAAR / DIGILOCKER VERIFICATION -->
+                    <label class="form-label fw-bold small text-muted text-uppercase mb-2 mt-2">
+                        3. Identity Verification
+                    </label>
+                    <div class="mb-4">
+                        <label for="aadhaarNumber" class="form-label small fw-semibold">
+                            12-Digit Aadhaar / DigiLocker ID
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i
+                                    class="bi bi-shield-lock-fill text-success"></i></span>
+                            <input type="text" id="aadhaarNumber" name="aadhaarNumber" class="form-control"
+                                placeholder="123456789012" maxlength="12" pattern="\d{12}" required>
+                        </div>
+                        <div class="form-text small text-success">
+                            <i class="bi bi-check-circle-fill me-1"></i> Required for AI Trust Score & Smart Escrow
+                            access.
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold py-3 shadow-sm">
+                        Complete Registration →
+                    </button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="text-secondary small mb-0">
+                        Already have an account?
+                        <a href="/login" class="text-primary fw-bold text-decoration-none">Login here</a>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>

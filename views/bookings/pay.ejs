@@ -1,0 +1,76 @@
+<% layout("/layouts/guestBoilerplate") %>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card bg-dark border-secondary rounded-4 shadow-lg p-4 p-md-5">
+
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex p-3 mb-2">
+                            <i class="bi bi-shield-lock-fill fs-1"></i>
+                        </div>
+                        <h3 class="fw-bold text-white mb-1">Smart Escrow Vault Checkout</h3>
+                        <p class="text-secondary small">Your payment will be locked safely in Escrow until physical
+                            handover and inspection.</p>
+                    </div>
+
+                    <!-- Booking Summary Card -->
+                    <div class="bg-black bg-opacity-40 p-3 rounded-3 border border-secondary border-opacity-50 mb-4">
+                        <h6 class="text-white fw-bold mb-2">
+                            <%= booking.assetTitle %>
+                        </h6>
+                        <div class="d-flex justify-content-between text-secondary small py-1">
+                            <span>Duration:</span>
+                            <span class="text-white fw-semibold">
+                                <%= booking.totalDays %> Day(s)
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between text-secondary small py-1">
+                            <span>Rental Amount:</span>
+                            <span class="text-white">₹<%= booking.rentalAmount %></span>
+                        </div>
+                        <div class="d-flex justify-content-between text-secondary small py-1">
+                            <span>Security Deposit (100% Refundable):</span>
+                            <span class="text-info fw-semibold">₹<%= booking.securityDeposit %></span>
+                        </div>
+                        <div class="d-flex justify-content-between text-secondary small py-1">
+                            <span>Platform Escrow Fee:</span>
+                            <span class="text-white">₹199</span>
+                        </div>
+                        <hr class="border-secondary my-2">
+                        <div class="d-flex justify-content-between text-white fs-5 fw-bold">
+                            <span>Total Payable:</span>
+                            <span class="text-success">₹<%= booking.totalPaid %></span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method Simulation Form -->
+                    <form action="/bookings/<%= booking._id %>/pay-escrow" method="POST">
+                        <div class="mb-4">
+                            <label class="form-label text-light small fw-semibold">Select Payment Method:</label>
+                            <div
+                                class="form-check bg-secondary bg-opacity-10 p-2 px-4 rounded-2 border border-secondary border-opacity-25 mb-2">
+                                <input class="form-check-input" type="radio" name="paymentMethod" id="upi" checked>
+                                <label class="form-check-label text-white fw-semibold" for="upi">
+                                    <i class="bi bi-qr-code text-info me-2"></i> UPI / QR Code / NetBanking
+                                </label>
+                            </div>
+                            <div
+                                class="form-check bg-secondary bg-opacity-10 p-2 px-4 rounded-2 border border-secondary border-opacity-25">
+                                <input class="form-check-input" type="radio" name="paymentMethod" id="card">
+                                <label class="form-check-label text-white fw-semibold" for="card">
+                                    <i class="bi bi-credit-card text-warning me-2"></i> Debit / Credit Card
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-lg w-100 fw-bold py-3 shadow">
+                            <i class="bi bi-lock-fill me-2"></i> Pay ₹<%= booking.totalPaid %> & Lock Escrow
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>

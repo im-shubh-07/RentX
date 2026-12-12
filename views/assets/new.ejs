@@ -1,0 +1,101 @@
+<% layout("/layouts/hostBoilerplate") %>
+
+    <div class="row justify-content-center my-4">
+        <div class="col-md-9 col-lg-7">
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+
+                <div class="mb-4">
+                    <h3 class="fw-bold mb-1">List Equipment</h3>
+                    <p class="text-secondary small mb-0">
+                        Monetize your equipment with RentX Smart Escrow
+                    </p>
+                </div>
+
+                <!-- Form starts (enctype="multipart/form-data" ke sath) -->
+                <form action="/assets" method="POST" enctype="multipart/form-data">
+
+                    <!-- 1. Equipment Title -->
+                    <div class="mb-3">
+                        <label for="title" class="form-label small fw-semibold">Equipment Title</label>
+                        <input type="text" id="title" name="title" class="form-control"
+                            placeholder="e.g. Sony FX3 4K Cinema Camera Kit" required>
+                    </div>
+
+                    <!-- 2. Category & City -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="category" class="form-label small fw-semibold">Category</label>
+                            <select id="category" name="category" class="form-select" required>
+                                <option value="cameras">Cameras & Drones</option>
+                                <option value="farming">Farming & Agriculture</option>
+                                <option value="vehicles">Vehicles & Transport</option>
+                                <option value="construction">Construction & Generators</option>
+                                <option value="tools">Power Tools</option>
+                                <option value="electronics">Electronics</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="city" class="form-label small fw-semibold">City / Location</label>
+                            <input type="text" id="city" name="city" class="form-control"
+                                placeholder="e.g. Patna, Madhepura" required>
+                        </div>
+                    </div>
+
+                    <!-- 3. Rent, Deposit & Stock Quantity -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="pricePerDay" class="form-label small fw-semibold">Daily Rent Rate
+                                (₹/day)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">₹</span>
+                                <input type="number" id="pricePerDay" name="pricePerDay" class="form-control"
+                                    placeholder="1800" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="securityDeposit" class="form-label small fw-semibold">Security Deposit
+                                (₹)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">₹</span>
+                                <input type="number" id="securityDeposit" name="securityDeposit" class="form-control"
+                                    placeholder="6000" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="quantity" class="form-label small fw-semibold">Stock Quantity</label>
+                            <input type="number" id="quantity" name="quantity" class="form-control" value="1" min="1"
+                                required>
+                        </div>
+                    </div>
+
+                    <!-- 4. 📸 DIRECT PHONE CAMERA / FILE UPLOAD -->
+                    <div class="mb-3">
+                        <label for="imageFile" class="form-label small fw-semibold">
+                            <i class="bi bi-camera-fill text-primary me-1"></i> Equipment Photo (Phone Camera / Gallery)
+                        </label>
+                        <input type="file" id="imageFile" name="imageFile" accept="image/*" capture="environment"
+                            class="form-control" required>
+                        <div class="form-text small text-muted">
+                            <i class="bi bi-info-circle text-primary me-1"></i> Phone par tap karte hi camera khul
+                            jayega, photo khinchte hi select ho jayegi.
+                        </div>
+                    </div>
+
+                    <!-- 5. Description -->
+                    <div class="mb-4">
+                        <label for="description" class="form-label small fw-semibold">Description & Condition</label>
+                        <textarea id="description" name="description" class="form-control" rows="3"
+                            placeholder="Mention condition, accessories, battery health, lenses..." required></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold py-3 shadow-sm">
+                        Submit Equipment for Verification →
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+    </div>
