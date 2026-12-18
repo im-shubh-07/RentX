@@ -51,7 +51,9 @@ router.post("/kyc", isHost, upload.single("kycDocument"), async (req, res) => {
 
     let docUrl = hostUser.kycDetails?.documentPhoto || "";
     if (req.file) {
-      docUrl = "/uploads/" + req.file.filename;
+      docUrl = req.file.path && req.file.path.startsWith("http")
+        ? req.file.path
+        : "/uploads/" + req.file.filename;
     }
 
     if (phone) hostUser.phone = phone;

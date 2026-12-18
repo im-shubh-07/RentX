@@ -197,7 +197,9 @@ router.post("/:id/handover-photo", isHost, upload.single("photoFile"), async (re
 
     let imageUrl = "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800";
     if (req.file) {
-      imageUrl = "/uploads/" + req.file.filename;
+      imageUrl = req.file.path && req.file.path.startsWith("http")
+        ? req.file.path
+        : "/uploads/" + req.file.filename;
     }
 
     booking.bookingStatus = "asset_handed_over";
@@ -216,7 +218,9 @@ router.post("/:id/return-inspect", isHost, upload.single("photoFile"), async (re
   try {
     let imageUrl = "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800";
     if (req.file) {
-      imageUrl = "/uploads/" + req.file.filename;
+      imageUrl = req.file.path && req.file.path.startsWith("http")
+        ? req.file.path
+        : "/uploads/" + req.file.filename;
     }
 
     const booking = await Booking.findById(req.params.id);

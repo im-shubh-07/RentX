@@ -55,7 +55,9 @@ router.post("/", isHost, upload.single("imageFile"), async (req, res) => {
 
     let imageUrl = "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80";
     if (req.file) {
-      imageUrl = "/uploads/" + req.file.filename;
+      imageUrl = req.file.path && req.file.path.startsWith("http")
+        ? req.file.path
+        : "/uploads/" + req.file.filename;
     }
 
     const newAsset = new Asset({
