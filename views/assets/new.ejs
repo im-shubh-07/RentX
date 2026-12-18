@@ -69,7 +69,7 @@
                         </div>
                     </div>
 
-                    <!-- 4. 📸 DIRECT PHONE CAMERA & GALLERY UPLOAD -->
+                                        <!-- 4. 📸 DIRECT PHONE CAMERA & GALLERY UPLOAD -->
                     <div class="mb-3">
                         <label class="form-label small fw-semibold d-block">
                             <i class="bi bi-camera-fill text-primary me-1"></i> Equipment Photo (Direct Camera / Gallery)
@@ -96,12 +96,10 @@
                             </div>
                         </div>
 
-                        <!-- Hidden Inputs -->
-                        <input type="file" id="cameraInput" accept="image/*" capture="environment"
+                        <!-- Direct Inputs (no DataTransfer needed) -->
+                        <input type="file" id="cameraInput" name="imageFile" accept="image/*" capture="environment"
                             style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
-                        <input type="file" id="galleryInput" accept="image/*"
-                            style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
-                        <input type="file" id="imageFile" name="imageFile" accept="image/*"
+                        <input type="file" id="galleryInput" name="imageFile" accept="image/*"
                             style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
 
                         <!-- Live Photo Preview -->
@@ -138,74 +136,52 @@
         (function () {
             const cameraInput = document.getElementById("cameraInput");
             const galleryInput = document.getElementById("galleryInput");
-            const finalInput = document.getElementById("imageFile");
             const previewBox = document.getElementById("photoPreviewBox");
             const previewImg = document.getElementById("photoPreviewImg");
             const statusText = document.getElementById("photoStatusText");
             const btnRemove = document.getElementById("btnRemovePhoto");
-            const form = finalInput.closest("form");
+            const form = cameraInput.closest("form");
 
-            function compressToJpegFile(file, maxDim = 1200, quality = 0.8) {
-                return new Promise((resolve) => {
-                    const url = URL.createObjectURL(file);
-                    const img = new Image();
-                    img.onload = () => {
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
-                        }
-                        const canvas = document.createElement("canvas");
-                        canvas.width = w;
-                        canvas.height = h;
-                        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-                        canvas.toBlob((blob) => {
-                            URL.revokeObjectURL(url);
-                            if (!blob) return resolve(file);
-                            resolve(new File([blob], `equipment-${Date.now()}.jpg`, { type: "image/jpeg" }));
-                        }, "image/jpeg", quality);
-                    };
-                    img.onerror = () => {
-                        URL.revokeObjectURL(url);
-                        resolve(file);
-                    };
-                    img.src = url;
-                });
-            }
-
-            async function handleFileSelect(file, sourceLabel) {
+            function showSelectedFile(activeInput, otherInput, sourceLabel) {
+                const file = activeInput.files && activeInput.files[0];
                 if (!file) return;
+
+                // Active input ko form me bhejein, dusre ko disable karein
+                activeInput.disabled = false;
+                otherInput.disabled = true;
+                otherInput.value = "";
+
                 previewBox.classList.remove("d-none");
-                statusText.innerText = "Processing photo...";
+                statusText.innerText = `✅ Photo Ready (${sourceLabel}) - ${file.name || "Captured"}`;
 
-                const readyFile = await compressToJpegFile(file);
-                const dt = new DataTransfer();
-                dt.items.add(readyFile);
-                finalInput.files = dt.files;
-
-                previewImg.src = URL.createObjectURL(readyFile);
-                statusText.innerText = `✅ Photo Ready (${sourceLabel})`;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewImg.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
             }
 
-            cameraInput.addEventListener("change", () => {
-                if (cameraInput.files[0]) handleFileSelect(cameraInput.files[0], "Camera");
+            cameraInput.addEventListener("change", function () {
+                showSelectedFile(cameraInput, galleryInput, "Camera");
+            });
+
+            galleryInput.addEventListener("change", function () {
+                showSelectedFile(galleryInput, cameraInput, "Gallery");
+            });
+
+            btnRemove.addEventListener("click", function () {
+                cameraInput.disabled = false;
+                galleryInput.disabled = false;
                 cameraInput.value = "";
-            });
-
-            galleryInput.addEventListener("change", () => {
-                if (galleryInput.files[0]) handleFileSelect(galleryInput.files[0], "Gallery");
                 galleryInput.value = "";
-            });
-
-            btnRemove.addEventListener("click", () => {
-                finalInput.value = "";
                 previewImg.src = "";
                 previewBox.classList.add("d-none");
             });
 
-            form.addEventListener("submit", (e) => {
-                if (!finalInput.files || finalInput.files.length === 0) {
+            form.addEventListener("submit", function (e) {
+                const hasCamera = !cameraInput.disabled && cameraInput.files && cameraInput.files.length > 0;
+                const hasGallery = !galleryInput.disabled && galleryInput.files && galleryInput.files.length > 0;
+                if (!hasCamera && !hasGallery) {
                     e.preventDefault();
                     alert("Please Direct Camera se photo click karein ya Gallery se select karein.");
                 }
