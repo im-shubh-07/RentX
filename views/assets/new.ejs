@@ -69,16 +69,50 @@
                         </div>
                     </div>
 
-                    <!-- 4. 📸 DIRECT PHONE CAMERA / FILE UPLOAD -->
+                    <!-- 4. 📸 DIRECT PHONE CAMERA & GALLERY UPLOAD -->
                     <div class="mb-3">
-                        <label for="imageFile" class="form-label small fw-semibold">
-                            <i class="bi bi-camera-fill text-primary me-1"></i> Equipment Photo (Phone Camera / Gallery)
+                        <label class="form-label small fw-semibold d-block">
+                            <i class="bi bi-camera-fill text-primary me-1"></i> Equipment Photo (Direct Camera / Gallery)
                         </label>
-                        <input type="file" id="imageFile" name="imageFile" accept="image/*" capture="environment"
-                            class="form-control" required>
-                        <div class="form-text small text-muted">
-                            <i class="bi bi-info-circle text-primary me-1"></i> Phone par tap karte hi camera khul
-                            jayega, photo khinchte hi select ho jayegi.
+
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label for="cameraInput"
+                                    class="btn btn-outline-primary w-100 py-3 d-flex flex-column align-items-center gap-1"
+                                    style="border-style: dashed; border-width: 2px; cursor: pointer;">
+                                    <i class="bi bi-camera fs-4"></i>
+                                    <span class="fw-bold small">Direct Camera</span>
+                                    <span class="text-muted" style="font-size: 11px;">Photo click karein</span>
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <label for="galleryInput"
+                                    class="btn btn-outline-warning text-dark w-100 py-3 d-flex flex-column align-items-center gap-1"
+                                    style="border-style: dashed; border-width: 2px; cursor: pointer;">
+                                    <i class="bi bi-images fs-4 text-warning"></i>
+                                    <span class="fw-bold small">Upload from Gallery</span>
+                                    <span class="text-muted" style="font-size: 11px;">Phone se select karein</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Hidden Inputs -->
+                        <input type="file" id="cameraInput" accept="image/*" capture="environment"
+                            style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+                        <input type="file" id="galleryInput" accept="image/*"
+                            style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+                        <input type="file" id="imageFile" name="imageFile" accept="image/*"
+                            style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+
+                        <!-- Live Photo Preview -->
+                        <div id="photoPreviewBox" class="mt-3 d-none p-2 border rounded-3 bg-light">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span id="photoStatusText" class="small fw-bold text-success">Photo Ready</span>
+                                <button type="button" id="btnRemovePhoto"
+                                    class="btn btn-sm btn-outline-danger py-0 px-2">Remove</button>
+                            </div>
+                            <img id="photoPreviewImg" src="" alt="Preview" class="rounded-2 w-100"
+                                style="max-height: 220px; object-fit: cover;">
                         </div>
                     </div>
 
@@ -99,3 +133,82 @@
 
         </div>
     </div>
+
+    <script>
+        (function () {
+            const cameraInput = document.getElementById("cameraInput");
+            const galleryInput = document.getElementById("galleryInput");
+            const finalInput = document.getElementById("imageFile");
+            const previewBox = document.getElementById("photoPreviewBox");
+            const previewImg = document.getElementById("photoPreviewImg");
+            const statusText = document.getElementById("photoStatusText");
+            const btnRemove = document.getElementById("btnRemovePhoto");
+            const form = finalInput.closest("form");
+
+            function compressToJpegFile(file, maxDim = 1200, quality = 0.8) {
+                return new Promise((resolve) => {
+                    const url = URL.createObjectURL(file);
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                        }
+                        const canvas = document.createElement("canvas");
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+                        canvas.toBlob((blob) => {
+                            URL.revokeObjectURL(url);
+                            if (!blob) return resolve(file);
+                            resolve(new File([blob], `equipment-${Date.now()}.jpg`, { type: "image/jpeg" }));
+                        }, "image/jpeg", quality);
+                    };
+                    img.onerror = () => {
+                        URL.revokeObjectURL(url);
+                        resolve(file);
+                    };
+                    img.src = url;
+                });
+            }
+
+            async function handleFileSelect(file, sourceLabel) {
+                if (!file) return;
+                previewBox.classList.remove("d-none");
+                statusText.innerText = "Processing photo...";
+
+                const readyFile = await compressToJpegFile(file);
+                const dt = new DataTransfer();
+                dt.items.add(readyFile);
+                finalInput.files = dt.files;
+
+                previewImg.src = URL.createObjectURL(readyFile);
+                statusText.innerText = `✅ Photo Ready (${sourceLabel})`;
+            }
+
+            cameraInput.addEventListener("change", () => {
+                if (cameraInput.files[0]) handleFileSelect(cameraInput.files[0], "Camera");
+                cameraInput.value = "";
+            });
+
+            galleryInput.addEventListener("change", () => {
+                if (galleryInput.files[0]) handleFileSelect(galleryInput.files[0], "Gallery");
+                galleryInput.value = "";
+            });
+
+            btnRemove.addEventListener("click", () => {
+                finalInput.value = "";
+                previewImg.src = "";
+                previewBox.classList.add("d-none");
+            });
+
+            form.addEventListener("submit", (e) => {
+                if (!finalInput.files || finalInput.files.length === 0) {
+                    e.preventDefault();
+                    alert("Please Direct Camera se photo click karein ya Gallery se select karein.");
+                }
+            });
+        })();
+    </script>

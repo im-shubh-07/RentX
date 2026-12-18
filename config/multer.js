@@ -20,7 +20,7 @@ if (
     cloudinary: cloudinary,
     params: {
       folder: "rentx_uploads",
-      allowed_formats: ["jpg", "jpeg", "png", "webp"],
+      allowed_formats: ["jpg", "jpeg", "png", "webp", "heic"],
     },
   });
 } else {
@@ -30,10 +30,15 @@ if (
     },
     filename: function (req, file, cb) {
       const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-      cb(null, uniqueSuffix + path.extname(file.originalname));
+      const ext = path.extname(file.originalname) || ".jpg";
+      cb(null, uniqueSuffix + ext);
     },
   });
 }
 
-const upload = multer({ storage: storage });
+const upload = multer({
+  storage: storage,
+  limits: { fileSize: 15 * 1024 * 1024 }, // 15MB limit for mobile camera photos
+});
+
 module.exports = upload;
