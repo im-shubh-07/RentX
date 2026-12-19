@@ -1,7 +1,112 @@
-/* Custom CSS for RentX Platform */
+/* ============================================================
+   RENTX - EDITORIAL LUXURY MARKETPLACE DESIGN SYSTEM
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --rx-paper: #faf9f6;
+    --rx-surface: #ffffff;
+    --rx-subtle: #f2f0eb;
+    --rx-ink: #111111;
+    --rx-muted: #5c5c5c;
+    --rx-border: #e5e2dc;
+    --rx-border-strong: #d6d3cd;
+    --rx-green: #0f3d2e;
+    --rx-green-soft: #ecfdf5;
+}
 
 body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--rx-paper) !important;
+    color: var(--rx-ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Editorial Navbar */
+.rx-navbar {
+    background-color: rgba(250, 249, 246, 0.96) !important;
+    border-bottom: 1px solid var(--rx-border);
+}
+
+.rx-navbar .navbar-brand {
+    color: var(--rx-ink) !important;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.rx-navbar .nav-link {
+    color: var(--rx-muted) !important;
+    font-weight: 500;
+    font-size: 0.92rem;
+}
+
+.rx-navbar .nav-link:hover,
+.rx-navbar .nav-link.active {
+    color: var(--rx-ink) !important;
+    font-weight: 600;
+}
+
+/* Clean Cards & Borders */
+.card {
+    border-color: var(--rx-border) !important;
+    box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04) !important;
+}
+
+.card-hover:hover {
+    box-shadow: 0 10px 28px -6px rgba(17, 17, 17, 0.08) !important;
+    transform: translateY(-2px);
+    transition: all 0.2s ease;
+}
+
+/* Primary Buttons -> Deep Charcoal / Racing Green */
+.btn-primary {
+    background-color: var(--rx-ink) !important;
+    border-color: var(--rx-ink) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--rx-green) !important;
+    border-color: var(--rx-green) !important;
+}
+
+.btn-outline-primary {
+    color: var(--rx-ink) !important;
+    border-color: var(--rx-border-strong) !important;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--rx-ink) !important;
+    border-color: var(--rx-ink) !important;
+    color: #ffffff !important;
+}
+
+/* Editorial Accents */
+.text-primary {
+    color: var(--rx-green) !important;
+}
+
+.bg-primary-subtle {
+    background-color: var(--rx-green-soft) !important;
+    color: var(--rx-green) !important;
+}
+
+.border-primary-subtle {
+    border-color: #a7f3d0 !important;
+}
+
+.form-control,
+.form-select {
+    border-color: var(--rx-border-strong);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--rx-ink);
+    box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.08);
 }
 
 .cursor-pointer {
@@ -10,21 +115,22 @@ body {
 
 /* Role Selection Box Styling */
 .role-box {
-    border: 2px solid #e2e8f0;
-    transition: all 0.25s ease-in-out;
+    border: 1px solid var(--rx-border-strong);
+    background-color: var(--rx-surface);
+    transition: all 0.2s ease;
 }
 
 .role-box:hover {
-    border-color: #0d6efd;
-    background-color: #f0f7ff;
+    border-color: var(--rx-ink);
+    background-color: var(--rx-paper);
 }
 
 .role-box.active-guest {
-    border-color: #0d6efd !important;
-    background-color: #f0f7ff !important;
+    border-color: var(--rx-ink) !important;
+    background-color: var(--rx-paper) !important;
 }
 
 .role-box.active-host {
-    border-color: #198754 !important;
-    background-color: #f0fff4 !important;
+    border-color: var(--rx-green) !important;
+    background-color: var(--rx-green-soft) !important;
 }

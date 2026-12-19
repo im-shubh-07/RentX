@@ -1,190 +1,185 @@
 <% layout("/layouts/hostBoilerplate") %>
 
-    <div class="row justify-content-center my-4">
-        <div class="col-md-9 col-lg-7">
+<div class="row justify-content-center my-4">
+    <div class="col-md-9 col-lg-7">
 
-            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+        <div class="card border rounded-3 p-4 p-md-5 bg-white">
 
-                <div class="mb-4">
-                    <h3 class="fw-bold mb-1">List Equipment</h3>
-                    <p class="text-secondary small mb-0">
-                        Monetize your equipment with RentX Smart Escrow
-                    </p>
-                </div>
-
-                <!-- Form starts (enctype="multipart/form-data" ke sath) -->
-                <form action="/assets" method="POST" enctype="multipart/form-data">
-
-                    <!-- 1. Equipment Title -->
-                    <div class="mb-3">
-                        <label for="title" class="form-label small fw-semibold">Equipment Title</label>
-                        <input type="text" id="title" name="title" class="form-control"
-                            placeholder="e.g. Sony FX3 4K Cinema Camera Kit" required>
-                    </div>
-
-                    <!-- 2. Category & City -->
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label for="category" class="form-label small fw-semibold">Category</label>
-                            <select id="category" name="category" class="form-select" required>
-                                <option value="cameras">Cameras & Drones</option>
-                                <option value="farming">Farming & Agriculture</option>
-                                <option value="vehicles">Vehicles & Transport</option>
-                                <option value="construction">Construction & Generators</option>
-                                <option value="tools">Power Tools</option>
-                                <option value="electronics">Electronics</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="city" class="form-label small fw-semibold">City / Location</label>
-                            <input type="text" id="city" name="city" class="form-control"
-                                placeholder="e.g. Patna, Madhepura" required>
-                        </div>
-                    </div>
-
-                    <!-- 3. Rent, Deposit & Stock Quantity -->
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-4">
-                            <label for="pricePerDay" class="form-label small fw-semibold">Daily Rent Rate
-                                (₹/day)</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light">₹</span>
-                                <input type="number" id="pricePerDay" name="pricePerDay" class="form-control"
-                                    placeholder="1800" required>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <label for="securityDeposit" class="form-label small fw-semibold">Security Deposit
-                                (₹)</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light">₹</span>
-                                <input type="number" id="securityDeposit" name="securityDeposit" class="form-control"
-                                    placeholder="6000" required>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <label for="quantity" class="form-label small fw-semibold">Stock Quantity</label>
-                            <input type="number" id="quantity" name="quantity" class="form-control" value="1" min="1"
-                                required>
-                        </div>
-                    </div>
-
-                                        <!-- 4. 📸 DIRECT PHONE CAMERA & GALLERY UPLOAD -->
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold d-block">
-                            <i class="bi bi-camera-fill text-primary me-1"></i> Equipment Photo (Direct Camera / Gallery)
-                        </label>
-
-                        <div class="row g-2">
-                            <div class="col-6">
-                                <label for="cameraInput"
-                                    class="btn btn-outline-primary w-100 py-3 d-flex flex-column align-items-center gap-1"
-                                    style="border-style: dashed; border-width: 2px; cursor: pointer;">
-                                    <i class="bi bi-camera fs-4"></i>
-                                    <span class="fw-bold small">Direct Camera</span>
-                                    <span class="text-muted" style="font-size: 11px;">Photo click karein</span>
-                                </label>
-                            </div>
-                            <div class="col-6">
-                                <label for="galleryInput"
-                                    class="btn btn-outline-warning text-dark w-100 py-3 d-flex flex-column align-items-center gap-1"
-                                    style="border-style: dashed; border-width: 2px; cursor: pointer;">
-                                    <i class="bi bi-images fs-4 text-warning"></i>
-                                    <span class="fw-bold small">Upload from Gallery</span>
-                                    <span class="text-muted" style="font-size: 11px;">Phone se select karein</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- Direct Inputs (no DataTransfer needed) -->
-                        <input type="file" id="cameraInput" name="imageFile" accept="image/*" capture="environment"
-                            style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
-                        <input type="file" id="galleryInput" name="imageFile" accept="image/*"
-                            style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
-
-                        <!-- Live Photo Preview -->
-                        <div id="photoPreviewBox" class="mt-3 d-none p-2 border rounded-3 bg-light">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span id="photoStatusText" class="small fw-bold text-success">Photo Ready</span>
-                                <button type="button" id="btnRemovePhoto"
-                                    class="btn btn-sm btn-outline-danger py-0 px-2">Remove</button>
-                            </div>
-                            <img id="photoPreviewImg" src="" alt="Preview" class="rounded-2 w-100"
-                                style="max-height: 220px; object-fit: cover;">
-                        </div>
-                    </div>
-
-                    <!-- 5. Description -->
-                    <div class="mb-4">
-                        <label for="description" class="form-label small fw-semibold">Description & Condition</label>
-                        <textarea id="description" name="description" class="form-control" rows="3"
-                            placeholder="Mention condition, accessories, battery health, lenses..." required></textarea>
-                    </div>
-
-                    <!-- Submit Button -->
-                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold py-3 shadow-sm">
-                        Submit Equipment for Verification →
-                    </button>
-                </form>
-
+            <div class="mb-4 pb-3 border-bottom">
+                <h3 class="fw-bold text-dark mb-1">List Equipment</h3>
+                <p class="text-muted small mb-0">
+                    Monetize your equipment with RentX Smart Escrow protection
+                </p>
             </div>
 
+            <!-- Form starts (enctype="multipart/form-data") -->
+            <form action="/assets" method="POST" enctype="multipart/form-data">
+
+                <!-- 1. Equipment Title -->
+                <div class="mb-3">
+                    <label for="title" class="form-label small fw-semibold text-dark">Equipment Title</label>
+                    <input type="text" id="title" name="title" class="form-control"
+                        placeholder="e.g. Sony FX3 4K Cinema Camera Kit" required>
+                </div>
+
+                <!-- 2. Category & City -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="category" class="form-label small fw-semibold text-dark">Category</label>
+                        <select id="category" name="category" class="form-select" required>
+                            <option value="cameras">Cameras &amp; Drones</option>
+                            <option value="farming">Farming &amp; Agriculture</option>
+                            <option value="vehicles">Vehicles &amp; Transport</option>
+                            <option value="construction">Construction &amp; Generators</option>
+                            <option value="tools">Power Tools</option>
+                            <option value="electronics">Electronics</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="city" class="form-label small fw-semibold text-dark">City / Location</label>
+                        <input type="text" id="city" name="city" class="form-control"
+                            placeholder="e.g. Patna, Madhepura" required>
+                    </div>
+                </div>
+
+                <!-- 3. Rent, Deposit & Stock Quantity -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label for="pricePerDay" class="form-label small fw-semibold text-dark">Daily Rent (₹/day)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted">₹</span>
+                            <input type="number" id="pricePerDay" name="pricePerDay" class="form-control border-start-0 ps-0"
+                                placeholder="1800" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="securityDeposit" class="form-label small fw-semibold text-dark">Security Deposit (₹)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted">₹</span>
+                            <input type="number" id="securityDeposit" name="securityDeposit" class="form-control border-start-0 ps-0"
+                                placeholder="6000" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="quantity" class="form-label small fw-semibold text-dark">Stock Quantity</label>
+                        <input type="number" id="quantity" name="quantity" class="form-control" value="1" min="1" required>
+                    </div>
+                </div>
+
+                <!-- 4. Direct Phone Camera & Gallery Upload -->
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-dark d-block">
+                        Equipment Photo (Camera / Gallery)
+                    </label>
+
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label for="cameraInput"
+                                class="w-100 py-3 px-2 rounded-3 d-flex flex-column align-items-center gap-1 text-center"
+                                style="background-color: #faf9f6; border: 1px dashed #d6d3cd; cursor: pointer;">
+                                <i class="bi bi-camera fs-4 text-dark"></i>
+                                <span class="fw-semibold small text-dark">Direct Camera</span>
+                                <span class="text-muted" style="font-size: 11px;">Photo click karein</span>
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <label for="galleryInput"
+                                class="w-100 py-3 px-2 rounded-3 d-flex flex-column align-items-center gap-1 text-center"
+                                style="background-color: #faf9f6; border: 1px dashed #d6d3cd; cursor: pointer;">
+                                <i class="bi bi-images fs-4" style="color: #0f3d2e;"></i>
+                                <span class="fw-semibold small text-dark">Upload from Gallery</span>
+                                <span class="text-muted" style="font-size: 11px;">Phone se select karein</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Direct Inputs -->
+                    <input type="file" id="cameraInput" name="imageFile" accept="image/*" capture="environment"
+                        style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+                    <input type="file" id="galleryInput" name="imageFile" accept="image/*"
+                        style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+
+                    <!-- Live Photo Preview -->
+                    <div id="photoPreviewBox" class="mt-3 d-none p-2 border rounded-3" style="background-color: #faf9f6;">
+                        <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                            <span id="photoStatusText" class="small fw-semibold" style="color: #0f3d2e;">Photo Ready</span>
+                            <button type="button" id="btnRemovePhoto" class="btn btn-sm btn-outline-danger py-0 px-2 rounded-2">Remove</button>
+                        </div>
+                        <img id="photoPreviewImg" src="" alt="Preview" class="rounded-2 w-100 border"
+                            style="max-height: 220px; object-fit: cover;">
+                    </div>
+                </div>
+
+                <!-- 5. Description -->
+                <div class="mb-4">
+                    <label for="description" class="form-label small fw-semibold text-dark">Description &amp; Condition</label>
+                    <textarea id="description" name="description" class="form-control" rows="3"
+                        placeholder="Mention condition, accessories, battery health, lenses..." required></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary w-100 fw-semibold py-3 rounded-2">
+                    Submit Equipment for Verification &rarr;
+                </button>
+            </form>
+
         </div>
+
     </div>
+</div>
 
-    <script>
-        (function () {
-            const cameraInput = document.getElementById("cameraInput");
-            const galleryInput = document.getElementById("galleryInput");
-            const previewBox = document.getElementById("photoPreviewBox");
-            const previewImg = document.getElementById("photoPreviewImg");
-            const statusText = document.getElementById("photoStatusText");
-            const btnRemove = document.getElementById("btnRemovePhoto");
-            const form = cameraInput.closest("form");
+<script>
+    (function () {
+        const cameraInput = document.getElementById("cameraInput");
+        const galleryInput = document.getElementById("galleryInput");
+        const previewBox = document.getElementById("photoPreviewBox");
+        const previewImg = document.getElementById("photoPreviewImg");
+        const statusText = document.getElementById("photoStatusText");
+        const btnRemove = document.getElementById("btnRemovePhoto");
+        const form = cameraInput.closest("form");
 
-            function showSelectedFile(activeInput, otherInput, sourceLabel) {
-                const file = activeInput.files && activeInput.files[0];
-                if (!file) return;
+        function showSelectedFile(activeInput, otherInput, sourceLabel) {
+            const file = activeInput.files && activeInput.files[0];
+            if (!file) return;
 
-                // Active input ko form me bhejein, dusre ko disable karein
-                activeInput.disabled = false;
-                otherInput.disabled = true;
-                otherInput.value = "";
+            activeInput.disabled = false;
+            otherInput.disabled = true;
+            otherInput.value = "";
 
-                previewBox.classList.remove("d-none");
-                statusText.innerText = `✅ Photo Ready (${sourceLabel}) - ${file.name || "Captured"}`;
+            previewBox.classList.remove("d-none");
+            statusText.innerText = `Photo Ready (${sourceLabel}) - ${file.name || "Captured"}`;
 
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    previewImg.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                previewImg.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        cameraInput.addEventListener("change", function () {
+            showSelectedFile(cameraInput, galleryInput, "Camera");
+        });
+
+        galleryInput.addEventListener("change", function () {
+            showSelectedFile(galleryInput, cameraInput, "Gallery");
+        });
+
+        btnRemove.addEventListener("click", function () {
+            cameraInput.disabled = false;
+            galleryInput.disabled = false;
+            cameraInput.value = "";
+            galleryInput.value = "";
+            previewImg.src = "";
+            previewBox.classList.add("d-none");
+        });
+
+        form.addEventListener("submit", function (e) {
+            const hasCamera = !cameraInput.disabled && cameraInput.files && cameraInput.files.length > 0;
+            const hasGallery = !galleryInput.disabled && galleryInput.files && galleryInput.files.length > 0;
+            if (!hasCamera && !hasGallery) {
+                e.preventDefault();
+                alert("Please Direct Camera se photo click karein ya Gallery se select karein.");
             }
-
-            cameraInput.addEventListener("change", function () {
-                showSelectedFile(cameraInput, galleryInput, "Camera");
-            });
-
-            galleryInput.addEventListener("change", function () {
-                showSelectedFile(galleryInput, cameraInput, "Gallery");
-            });
-
-            btnRemove.addEventListener("click", function () {
-                cameraInput.disabled = false;
-                galleryInput.disabled = false;
-                cameraInput.value = "";
-                galleryInput.value = "";
-                previewImg.src = "";
-                previewBox.classList.add("d-none");
-            });
-
-            form.addEventListener("submit", function (e) {
-                const hasCamera = !cameraInput.disabled && cameraInput.files && cameraInput.files.length > 0;
-                const hasGallery = !galleryInput.disabled && galleryInput.files && galleryInput.files.length > 0;
-                if (!hasCamera && !hasGallery) {
-                    e.preventDefault();
-                    alert("Please Direct Camera se photo click karein ya Gallery se select karein.");
-                }
-            });
-        })();
-    </script>
+        });
+    })();
+</script>

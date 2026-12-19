@@ -1,290 +1,233 @@
 <% layout("/layouts/hostBoilerplate") %>
 
-    <div class="container py-4">
-        <!-- Top Header -->
-        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-            <div>
-                <a href="/host/dashboard" class="btn btn-outline-secondary btn-sm mb-2 rounded-pill">
-                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
-                </a>
-                <h3 class="fw-bold text-dark mb-0">Lifecycle & Escrow Tracker: <%= booking.assetTitle %>
-                </h3>
-                <small class="text-muted">Booking Contract ID: #<%= booking._id.toString().slice(-6) %></small>
+<div class="container py-4">
+    <!-- Top Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom">
+        <div>
+            <a href="/host/dashboard" class="btn btn-outline-secondary btn-sm mb-2 rounded-2 bg-white">
+                &larr; Back to Dashboard
+            </a>
+            <h3 class="fw-bold text-dark mb-0">Lifecycle &amp; Escrow Tracker: <%= booking.assetTitle %></h3>
+            <small class="text-muted font-monospace">Contract #<%= booking._id.toString().slice(-6) %></small>
+        </div>
+        <span class="badge bg-light text-dark border px-3 py-2 text-uppercase rounded-2 fw-semibold">
+            <%= booking.bookingStatus.replace(/_/g, ' ') %>
+        </span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Lifecycle Actions & Evidence Photos -->
+        <div class="col-lg-8">
+            <div class="card border rounded-3 bg-white p-4 mb-4">
+                <h5 class="fw-bold text-dark mb-3">Rental Lifecycle Actions</h5>
+
+                <!-- STAGE 1: PENDING HOST APPROVAL -->
+                <% if (booking.bookingStatus === 'pending_host_approval') { %>
+                    <div class="border rounded-3 d-flex flex-wrap align-items-center justify-content-between p-3 gap-3"
+                        style="background-color: #faf9f6; border-left: 4px solid #b45309 !important;">
+                        <div>
+                            <div class="fw-bold text-dark">New Booking Request Received</div>
+                            <small class="text-muted">Guest (<%= booking.guestName || 'Guest' %>) wants to rent this item for <%= booking.totalDays %> day(s).</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <form action="/bookings/<%= booking._id %>/accept" method="POST">
+                                <button type="submit" class="btn btn-sm px-3 py-2 fw-semibold rounded-2 text-white" style="background-color: #0f3d2e;">
+                                    Accept Booking
+                                </button>
+                            </form>
+                            <form action="/bookings/<%= booking._id %>/reject" method="POST">
+                                <button type="submit" class="btn btn-outline-danger btn-sm px-3 py-2 fw-semibold rounded-2">
+                                    Reject
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                <!-- STAGE 2: ACCEPTED BY HOST -->
+                <% } else if (booking.bookingStatus === 'accepted_by_host') { %>
+                    <div class="border rounded-3 p-3" style="background-color: #faf9f6;">
+                        <div class="fw-bold text-dark">Awaiting Guest Payment</div>
+                        <small class="text-muted">You accepted the booking. Guest has been directed to Escrow Checkout.</small>
+                    </div>
+
+                <!-- STAGE 3: PAID ESCROW LOCKED (PIN + CAMERA) -->
+                <% } else if (booking.bookingStatus === 'paid_escrow_locked') { %>
+                    <div class="p-3 rounded-3 border" style="background-color: #faf9f6;">
+                        <h6 class="fw-bold text-dark mb-1">Physical Handover: PIN Verification &amp; Condition Photo</h6>
+                        <p class="text-muted small mb-3">
+                            Guest se unka 4-digit Handover PIN maang kar verify karein. PIN sahi hone ke baad camera upload unlock hoga.
+                        </p>
+
+                        <!-- Step 1: PIN -->
+                        <div class="p-3 bg-white rounded-2 border mb-3">
+                            <label class="form-label text-dark fw-semibold small mb-2">
+                                Step 1: Enter 4-Digit Handover PIN
+                            </label>
+                            <div class="d-flex gap-2">
+                                <input type="password" id="inputPin" maxlength="4"
+                                    class="form-control text-center fw-bold fs-4 font-monospace"
+                                    placeholder="••••" style="max-width: 140px; letter-spacing: 4px;" required>
+                                <button type="button" class="btn btn-primary px-4 fw-semibold rounded-2" onclick="checkGuestPin()">
+                                    Verify PIN &rarr;
+                                </button>
+                            </div>
+                            <small class="text-muted d-block mt-2">Guest ke phone screen par payment ke baad ye 4-digit PIN dikh raha hoga.</small>
+                            <div id="pinAlert" class="mt-2" style="display: none;"></div>
+                        </div>
+
+                        <!-- Step 2: Camera Upload -->
+                        <form id="handoverForm" action="/bookings/<%= booking._id %>/handover-photo"
+                            method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="enteredPin" id="hiddenPinField">
+
+                            <div id="cameraStepBox" class="p-3 bg-white rounded-2 border opacity-50" style="pointer-events: none;">
+                                <label class="form-label text-dark fw-semibold small mb-2">
+                                    Step 2: Before-Use Condition Photo
+                                </label>
+                                <input type="file" name="photoFile" class="form-control mb-2"
+                                    accept="image/*" capture="environment" id="cameraInput" required>
+                                <small class="text-muted d-block mb-3">Return ke time comparison ke liye live photo click karein.</small>
+
+                                <button type="submit" id="submitHandoverBtn"
+                                    class="btn btn-secondary fw-semibold w-100 py-2 rounded-2" disabled>
+                                    Confirm Handover &amp; Transfer Custody
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <script>
+                        const actualPin = "<%= booking.handoverOtp || '1234' %>";
+
+                        function checkGuestPin() {
+                            const entered = document.getElementById("inputPin").value.trim();
+                            const pinAlert = document.getElementById("pinAlert");
+                            const cameraBox = document.getElementById("cameraStepBox");
+                            const submitBtn = document.getElementById("submitHandoverBtn");
+                            const hiddenPin = document.getElementById("hiddenPinField");
+
+                            if (entered === actualPin) {
+                                pinAlert.style.display = "block";
+                                pinAlert.className = "alert alert-success border py-2 px-3 small rounded-2 mt-2 fw-semibold";
+                                pinAlert.innerHTML = 'PIN Verified Successfully! Camera unlocked below.';
+
+                                cameraBox.classList.remove("opacity-50");
+                                cameraBox.style.pointerEvents = "auto";
+                                submitBtn.disabled = false;
+                                submitBtn.className = "btn btn-primary fw-semibold w-100 py-2 rounded-2";
+                                hiddenPin.value = entered;
+                            } else {
+                                pinAlert.style.display = "block";
+                                pinAlert.className = "alert alert-danger border py-2 px-3 small rounded-2 mt-2 fw-semibold";
+                                pinAlert.innerHTML = 'Galat PIN! Kripya Guest ke screen se dekh kar 4-digit PIN daalein.';
+                            }
+                        }
+                    </script>
+
+                <!-- STAGE 4: ASSET IN CUSTODY -->
+                <% } else if (booking.bookingStatus === 'asset_handed_over') { %>
+                    <div class="p-3 rounded-3 border" style="background-color: #faf9f6;">
+                        <div class="small text-dark mb-3">
+                            <strong>Equipment is in Guest's Custody.</strong> Return hone par inspect karein aur After-Use photo upload karein.
+                        </div>
+
+                        <form action="/bookings/<%= booking._id %>/return-inspect" method="POST" enctype="multipart/form-data">
+                            <label class="form-label text-dark fw-semibold small">
+                                Upload After-Use Condition Photo (Return Inspection)
+                            </label>
+                            <input type="file" name="photoFile" class="form-control mb-2"
+                                accept="image/*" capture="environment" required>
+                            <small class="text-muted d-block mb-3">Submit se pehle scratches, damage ya missing accessories check karein.</small>
+
+                            <button type="submit" class="btn fw-semibold w-100 py-2 rounded-2 text-white" style="background-color: #0f3d2e;">
+                                Equipment Received in Good Condition (Pass Inspection)
+                            </button>
+                        </form>
+                    </div>
+
+                <!-- STAGE 5: RETURN INSPECTION PASSED -->
+                <% } else if (booking.bookingStatus === 'return_inspection_passed') { %>
+                    <div class="border rounded-3 p-3" style="background-color: #faf9f6; border-left: 4px solid #b45309 !important;">
+                        <div class="fw-bold text-dark">Inspection Passed — Ready for Final Settlement</div>
+                        <small class="text-muted">Admin will release your rental earnings (₹<%= booking.rentalAmount || booking.rentAmount || 0 %>) and refund the guest deposit.</small>
+                    </div>
+
+                <!-- STAGE 6: COMPLETED -->
+                <% } else if (booking.bookingStatus === 'completed') { %>
+                    <div class="border rounded-3 p-3" style="background-color: #ecfdf5; border-color: #a7f3d0 !important;">
+                        <div class="fw-bold" style="color: #0f3d2e;">Rental Contract Completed</div>
+                        <small class="text-muted">Payout has been released. Equipment is marked available for new bookings.</small>
+                    </div>
+                <% } %>
             </div>
-            <span class="badge bg-primary fs-6 px-3 py-2 text-uppercase rounded-pill shadow-sm">
-                <%= booking.bookingStatus.replace(/_/g, ' ' ) %>
-            </span>
+
+            <!-- Condition Evidence Photos -->
+            <div class="card border rounded-3 bg-white p-4">
+                <h5 class="fw-bold text-dark mb-3">Condition Evidence Photos (Before vs After)</h5>
+
+                <div class="row g-3 text-center">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-2 border h-100 d-flex flex-column align-items-center justify-content-center" style="background-color: #faf9f6;">
+                            <span class="fw-semibold text-muted small d-block mb-2">Before-Use Photo (Handover)</span>
+                            <% if (booking.beforeUsePhotos && booking.beforeUsePhotos.length > 0) { %>
+                                <img src="<%= booking.beforeUsePhotos[0] %>" class="img-fluid rounded border"
+                                    style="max-height: 200px; width: 100%; object-fit: cover;" alt="Before Use Photo">
+                            <% } else { %>
+                                <div class="py-4 text-muted small">
+                                    <i class="bi bi-camera fs-2 d-block mb-1 opacity-50"></i>
+                                    Awaiting Handover Photo
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-2 border h-100 d-flex flex-column align-items-center justify-content-center" style="background-color: #faf9f6;">
+                            <span class="fw-semibold text-muted small d-block mb-2">After-Use Photo (Return)</span>
+                            <% if (booking.afterUsePhotos && booking.afterUsePhotos.length > 0) { %>
+                                <img src="<%= booking.afterUsePhotos[0] %>" class="img-fluid rounded border"
+                                    style="max-height: 200px; width: 100%; object-fit: cover;" alt="After Use Photo">
+                            <% } else { %>
+                                <div class="py-4 text-muted small">
+                                    <i class="bi bi-camera fs-2 d-block mb-1 opacity-50"></i>
+                                    Awaiting Return Inspection Photo
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div class="row g-4">
-            <!-- Left Column: Lifecycle Actions & Photo Verification -->
-            <div class="col-lg-8">
-                <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
-                    <h5 class="fw-bold text-dark mb-3">Rental Lifecycle Actions</h5>
+        <!-- Right Column: Smart Escrow Vault Financial Summary -->
+        <div class="col-lg-4">
+            <div class="card border rounded-3 bg-white p-4">
+                <h5 class="fw-bold text-dark mb-3">Smart Escrow Vault</h5>
 
-                    <!-- STAGE 1: PENDING HOST APPROVAL -->
-                    <% if (booking.bookingStatus==='pending_host_approval' ) { %>
-                        <div
-                            class="alert alert-warning border-0 bg-warning bg-opacity-10 text-dark d-flex flex-wrap align-items-center justify-content-between p-3 rounded-3 gap-3">
-                            <div>
-                                <div class="fw-bold text-dark"><i class="bi bi-clock-history me-2 text-warning"></i>New
-                                    Booking Request Received</div>
-                                <small class="text-secondary">Guest (<%= booking.guestName || 'Guest' %>) wants to rent
-                                        this item for <%= booking.totalDays %> day(s).</small>
-                            </div>
-                            <div class="d-flex gap-2">
-                                <form action="/bookings/<%= booking._id %>/accept" method="POST">
-                                    <button type="submit" class="btn btn-success btn-sm px-3 fw-bold rounded-pill">
-                                        <i class="bi bi-check-circle me-1"></i> Accept Booking
-                                    </button>
-                                </form>
-                                <form action="/bookings/<%= booking._id %>/reject" method="POST">
-                                    <button type="submit"
-                                        class="btn btn-outline-danger btn-sm px-3 fw-semibold rounded-pill">
-                                        <i class="bi bi-x-circle me-1"></i> Reject
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-
-                        <!-- STAGE 2: ACCEPTED BY HOST (AWAITING GUEST PAYMENT) -->
-                        <% } else if (booking.bookingStatus==='accepted_by_host' ) { %>
-                            <div class="alert alert-info border-0 bg-info bg-opacity-10 text-dark p-3 rounded-3 mb-0">
-                                <div class="fw-bold text-dark"><i
-                                        class="bi bi-hourglass-split me-2 text-primary"></i>Awaiting Guest Payment</div>
-                                <small class="text-secondary">You accepted the booking. Guest has been directed to the
-                                    Escrow Checkout page. Once paid, funds will be locked in Escrow.</small>
-                            </div>
-
-                            <!-- STAGE 3: PAID ESCROW LOCKED (PHYSICAL HANDOVER & PIN CHECK) -->
-                            <% } else if (booking.bookingStatus==='paid_escrow_locked' ) { %>
-                                <div class="p-3 bg-light rounded-4 border">
-                                    <div class="d-flex align-items-center mb-2">
-                                        <i class="bi bi-shield-check text-warning fs-4 me-2"></i>
-                                        <h6 class="fw-bold text-dark mb-0">Physical Handover: PIN Verification & Camera
-                                            Photo</h6>
-                                    </div>
-                                    <p class="text-secondary small mb-3">
-                                        Guest se unka 4-digit Handover PIN maang kar pehle verify karein. PIN sahi hone
-                                        ke baad hi camera photo khul kar submit hoga.
-                                    </p>
-
-                                    <!-- STEP 1: PIN VERIFICATION FORM -->
-                                    <div class="p-3 bg-white rounded-3 border mb-3 shadow-sm">
-                                        <label class="form-label text-dark fw-bold small mb-2">
-                                            <i class="bi bi-key-fill text-warning me-1"></i> Step 1: Enter 4-Digit
-                                            Handover PIN (Guest se lein):
-                                        </label>
-                                        <div class="d-flex gap-2">
-                                            <input type="password" id="inputPin" maxlength="4"
-                                                class="form-control text-center fw-bold fs-4 border-2"
-                                                placeholder="••••" style="max-width: 140px; letter-spacing: 4px;"
-                                                required>
-                                            <button type="button" class="btn btn-primary px-4 fw-bold rounded-3"
-                                                onclick="checkGuestPin()">
-                                                Verify PIN &rarr;
-                                            </button>
-                                        </div>
-                                        <small class="text-muted d-block mt-2">Guest ke phone screen par payment ke baad
-                                            ye 4-digit PIN dikh raha hoga.</small>
-                                        <div id="pinAlert" class="mt-2" style="display: none;"></div>
-                                    </div>
-
-                                    <!-- STEP 2: CAMERA PHOTO UPLOAD FORM (LOCKED UNTIL PIN IS ENTERED) -->
-                                    <form id="handoverForm" action="/bookings/<%= booking._id %>/handover-photo"
-                                        method="POST" enctype="multipart/form-data">
-                                        <input type="hidden" name="enteredPin" id="hiddenPinField">
-
-                                        <div id="cameraStepBox"
-                                            class="p-3 bg-white rounded-3 border opacity-50 shadow-sm"
-                                            style="pointer-events: none;">
-                                            <label class="form-label text-dark fw-bold small mb-2">
-                                                <i class="bi bi-camera-fill text-primary me-1"></i> Step 2: Before-Use
-                                                Condition Photo (Camera se khinchein):
-                                            </label>
-                                            <input type="file" name="photoFile" class="form-control mb-2"
-                                                accept="image/*" capture="environment" id="cameraInput" required>
-                                            <small class="text-muted d-block mb-3">Equipment ki live condition photo
-                                                click karein taaki return ke time comparison ke liye proof rahe.</small>
-
-                                            <button type="submit" id="submitHandoverBtn"
-                                                class="btn btn-warning fw-bold w-100 py-2 rounded-3 text-dark" disabled>
-                                                <i class="bi bi-check2-circle me-1"></i> Confirm Handover & Transfer
-                                                Custody
-                                            </button>
-                                        </div>
-                                    </form>
-                                </div>
-
-                                <!-- Client-Side PIN Verification Script -->
-                                <script>
-                                    const actualPin = "<%= booking.handoverOtp || '1234' %>";
-
-                                    function checkGuestPin() {
-                                        const entered = document.getElementById("inputPin").value.trim();
-                                        const pinAlert = document.getElementById("pinAlert");
-                                        const cameraBox = document.getElementById("cameraStepBox");
-                                        const submitBtn = document.getElementById("submitHandoverBtn");
-                                        const hiddenPin = document.getElementById("hiddenPinField");
-
-                                        if (entered === actualPin) {
-                                            pinAlert.style.display = "block";
-                                            pinAlert.className = "alert alert-success border-0 py-2 px-3 small rounded-3 mt-2 fw-bold text-success";
-                                            pinAlert.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> PIN Verified Successfully! Camera unlocked below.';
-
-                                            // Unlock Camera Form
-                                            cameraBox.classList.remove("opacity-50");
-                                            cameraBox.style.pointerEvents = "auto";
-                                            submitBtn.disabled = false;
-                                            submitBtn.className = "btn btn-success fw-bold w-100 py-2 rounded-3";
-                                            hiddenPin.value = entered;
-                                        } else {
-                                            pinAlert.style.display = "block";
-                                            pinAlert.className = "alert alert-danger border-0 py-2 px-3 small rounded-3 mt-2 fw-bold text-danger";
-                                            pinAlert.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i> Galat PIN! Kripya Guest ke screen se dekh kar 4-digit PIN daalein.';
-                                        }
-                                    }
-                                </script>
-
-                                <!-- STAGE 4: ASSET IN CUSTODY (HANDED OVER -> READY FOR RETURN) -->
-                                <% } else if (booking.bookingStatus==='asset_handed_over' ) { %>
-                                    <div class="p-3 bg-light rounded-4 border">
-                                        <div
-                                            class="alert alert-info border-0 bg-info bg-opacity-10 text-dark small mb-3">
-                                            <i class="bi bi-info-circle-fill text-primary me-2"></i>
-                                            <strong>Equipment is currently in Guest's Custody.</strong> When the guest
-                                            returns the machinery, inspect it thoroughly and upload the After-Use photo
-                                            below.
-                                        </div>
-
-                                        <form action="/bookings/<%= booking._id %>/return-inspect" method="POST"
-                                            enctype="multipart/form-data">
-                                            <label class="form-label text-dark fw-bold small">
-                                                <i class="bi bi-camera-fill text-primary me-1"></i> Upload After-Use
-                                                Condition Photo (Return Inspection):
-                                            </label>
-                                            <input type="file" name="photoFile" class="form-control mb-2"
-                                                accept="image/*" capture="environment" required>
-                                            <small class="text-muted d-block mb-3">Inspect for any scratches, functional
-                                                damage or missing accessories before submitting.</small>
-
-                                            <button type="submit"
-                                                class="btn btn-success fw-bold w-100 py-2 rounded-3 shadow-sm">
-                                                <i class="bi bi-clipboard-check me-1"></i> Equipment Received in Good
-                                                Condition (Pass Inspection)
-                                            </button>
-                                        </form>
-                                    </div>
-
-                                    <!-- STAGE 5: RETURN INSPECTION PASSED -->
-                                    <% } else if (booking.bookingStatus==='return_inspection_passed' ) { %>
-                                        <div
-                                            class="alert alert-warning border-0 bg-warning bg-opacity-10 text-dark p-3 rounded-3 mb-0">
-                                            <div class="fw-bold text-dark"><i
-                                                    class="bi bi-shield-lock me-2 text-warning"></i>Inspection Passed!
-                                                Ready for Final Settlement</div>
-                                            <small class="text-secondary">Condition photos have been logged. Admin will
-                                                release your rental earnings (₹<%= booking.rentalAmount ||
-                                                    booking.rentAmount || 0 %>) and refund the guest deposit.</small>
-                                        </div>
-
-                                        <!-- STAGE 6: COMPLETED -->
-                                        <% } else if (booking.bookingStatus==='completed' ) { %>
-                                            <div
-                                                class="alert alert-success border-0 bg-success bg-opacity-10 text-dark p-3 rounded-3 mb-0">
-                                                <div class="fw-bold text-success"><i
-                                                        class="bi bi-check2-all me-2"></i>Rental Contract Successfully
-                                                    Completed!</div>
-                                                <small class="text-secondary">Payout has been released to your
-                                                    registered account. Equipment is marked available for new
-                                                    bookings.</small>
-                                            </div>
-                                            <% } %>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Rental Earnings</span>
+                    <span class="fw-bold text-dark">₹<%= booking.rentalAmount || booking.rentAmount || 0 %></span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Security Deposit</span>
+                    <span class="fw-bold" style="color: #0f3d2e;">₹<%= booking.securityDeposit || booking.depositAmount || 0 %></span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Total in Vault</span>
+                    <span class="fw-bold text-dark">₹<%= booking.totalPaid %></span>
                 </div>
 
-                <!-- Condition Evidence Photos (Before vs After) -->
-                <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
-                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-images me-2 text-primary"></i>Condition Evidence
-                        Photos (Before vs After)</h5>
-
-                    <div class="row g-3 text-center">
-                        <!-- Before-Use -->
-                        <div class="col-md-6">
-                            <div
-                                class="p-3 bg-light rounded-3 border h-100 d-flex flex-column align-items-center justify-content-center">
-                                <span class="fw-bold text-secondary small d-block mb-2">Before-Use Photo
-                                    (Handover)</span>
-                                <% if (booking.beforeUsePhotos && booking.beforeUsePhotos.length> 0) { %>
-                                    <img src="<%= booking.beforeUsePhotos[0] %>"
-                                        class="img-fluid rounded border shadow-sm"
-                                        style="max-height: 200px; width: 100%; object-fit: cover;"
-                                        alt="Before Use Photo">
-                                    <% } else { %>
-                                        <div class="py-4 text-muted small">
-                                            <i class="bi bi-camera fs-2 d-block mb-1 opacity-50"></i>
-                                            Awaiting Handover Photo
-                                        </div>
-                                        <% } %>
-                            </div>
-                        </div>
-
-                        <!-- After-Use -->
-                        <div class="col-md-6">
-                            <div
-                                class="p-3 bg-light rounded-3 border h-100 d-flex flex-column align-items-center justify-content-center">
-                                <span class="fw-bold text-secondary small d-block mb-2">After-Use Photo (Return)</span>
-                                <% if (booking.afterUsePhotos && booking.afterUsePhotos.length> 0) { %>
-                                    <img src="<%= booking.afterUsePhotos[0] %>"
-                                        class="img-fluid rounded border shadow-sm"
-                                        style="max-height: 200px; width: 100%; object-fit: cover;"
-                                        alt="After Use Photo">
-                                    <% } else { %>
-                                        <div class="py-4 text-muted small">
-                                            <i class="bi bi-camera fs-2 d-block mb-1 opacity-50"></i>
-                                            Awaiting Return Inspection Photo
-                                        </div>
-                                        <% } %>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Column: Smart Escrow Vault Financial Summary -->
-            <div class="col-lg-4">
-                <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
-                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-safe me-2 text-primary"></i>Smart Escrow Vault
-                    </h5>
-
-                    <div class="d-flex justify-content-between py-2 border-bottom">
-                        <span class="text-secondary small">Rental Earnings:</span>
-                        <span class="fw-bold text-success">₹<%= booking.rentalAmount || booking.rentAmount || 0 %>
-                                </span>
-                    </div>
-                    <div class="d-flex justify-content-between py-2 border-bottom">
-                        <span class="text-secondary small">Security Deposit:</span>
-                        <span class="fw-bold text-primary">₹<%= booking.securityDeposit || booking.depositAmount || 0 %>
-                                </span>
-                    </div>
-                    <div class="d-flex justify-content-between py-2 border-bottom">
-                        <span class="text-secondary small">Total in Vault:</span>
-                        <span class="fw-bold text-dark">₹<%= booking.totalPaid %></span>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center pt-3">
-                        <span class="text-secondary small">Escrow State:</span>
-                        <% if (booking.escrowStatus==='held_in_escrow' ) { %>
-                            <span
-                                class="badge bg-warning text-dark px-3 py-2 rounded-pill shadow-sm">HELD_IN_ESCROW</span>
-                            <% } else if (booking.escrowStatus==='released_to_host' ) { %>
-                                <span
-                                    class="badge bg-success text-white px-3 py-2 rounded-pill shadow-sm">RELEASED</span>
-                                <% } else { %>
-                                    <span
-                                        class="badge bg-secondary text-white px-3 py-2 rounded-pill shadow-sm">UNPAID</span>
-                                    <% } %>
-                    </div>
+                <div class="d-flex justify-content-between align-items-center pt-3">
+                    <span class="text-muted small">Escrow State</span>
+                    <% if (booking.escrowStatus === 'held_in_escrow') { %>
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 rounded-2">HELD_IN_ESCROW</span>
+                    <% } else if (booking.escrowStatus === 'released_to_host') { %>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-2">RELEASED</span>
+                    <% } else { %>
+                        <span class="badge bg-light text-dark border px-2 py-1 rounded-2">UNPAID</span>
+                    <% } %>
                 </div>
             </div>
         </div>
     </div>
+</div>

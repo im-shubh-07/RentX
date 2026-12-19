@@ -1,184 +1,172 @@
 <% layout("/layouts/guestBoilerplate") %>
 
-    <div class="container my-4">
-        <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="mb-3">
-            <ol class="breadcrumb small">
-                <li class="breadcrumb-item"><a href="/assets" class="text-decoration-none">Marketplace</a></li>
-                <li class="breadcrumb-item active" aria-current="page">
-                    <%= asset.title %>
-                </li>
-            </ol>
-        </nav>
+<div class="container my-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="/assets" class="text-muted text-decoration-none">Marketplace</a></li>
+            <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">
+                <%= asset.title %>
+            </li>
+        </ol>
+    </nav>
 
-        <div class="row g-4">
-            <!-- LEFT COLUMN: Image & Equipment Details -->
-            <div class="col-lg-8">
-                <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-                    <!-- Main Image -->
-                    <img src="<%= (asset.images && asset.images[0]) ? asset.images[0] : 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80' %>"
-                        class="img-fluid w-100 object-fit-cover" style="max-height: 420px;" alt="<%= asset.title %>">
+    <div class="row g-4">
+        <!-- LEFT COLUMN: Image & Equipment Details -->
+        <div class="col-lg-8">
+            <div class="card border rounded-3 overflow-hidden mb-4 bg-white">
+                <!-- Main Image -->
+                <img src="<%= (asset.images && asset.images[0]) ? asset.images[0] : 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80' %>"
+                    class="img-fluid w-100 object-fit-cover" style="max-height: 430px;" alt="<%= asset.title %>">
 
-                    <div class="card-body p-4">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <h2 class="fw-bold mb-1 text-dark" style="letter-spacing: -0.02em;">
+                                <%= asset.title %>
+                            </h2>
                             <div>
-                                <h2 class="fw-bold mb-1 text-dark">
-                                    <%= asset.title %>
-                                </h2>
-                                <!-- 📦 LIVE STOCK QUANTITY BADGE -->
-                                <div>
-                                    <% if (asset.isAvailable===false || (asset.quantity && asset.quantity <=0)) { %>
-                                        <span
-                                            class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 rounded-pill small">
-                                            <i class="bi bi-x-circle me-1"></i> Currently Unavailable / Out of Stock
-                                        </span>
-                                        <% } else { %>
-                                            <span
-                                                class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill small">
-                                                <i class="bi bi-box-seam me-1"></i> Available Stock: <%= asset.quantity
-                                                    || 1 %> Unit(s)
-                                            </span>
-                                            <% } %>
-                                </div>
-                            </div>
-                            <span class="badge bg-primary text-uppercase px-3 py-2">
-                                <%= asset.category %>
-                            </span>
-                        </div>
-
-                        <!-- Location & Host Info -->
-                        <div class="d-flex flex-wrap gap-3 align-items-center text-secondary small my-3">
-                            <span><i class="bi bi-geo-alt-fill text-danger"></i>
-                                <%= asset.location ? asset.location.address : 'Patna, Bihar' %>
-                            </span>
-                            <span>•</span>
-                            <span><i class="bi bi-person-check-fill text-success"></i> Host: <strong>
-                                    <%= asset.host ? asset.host.name : 'Verified Host' %>
-                                </strong></span>
-                            <span>•</span>
-                            <span class="badge bg-success-subtle text-success"><i class="bi bi-patch-check-fill"></i>
-                                e-KYC Verified</span>
-                        </div>
-
-                        <hr class="my-3">
-
-                        <!-- Description -->
-                        <h5 class="fw-bold mt-3">Equipment Overview</h5>
-                        <p class="text-secondary leading-relaxed">
-                            <%= asset.description %>
-                        </p>
-
-                        <!-- Specifications -->
-                        <h5 class="fw-bold mt-4">Key Specifications & Accessories</h5>
-                        <div class="d-flex flex-wrap gap-2 mt-2">
-                            <% if (asset.specs && asset.specs.length> 0) { %>
-                                <% for (let spec of asset.specs) { %>
-                                    <span class="badge bg-light text-dark border p-2 fw-normal">
-                                        <i class="bi bi-check-circle-fill text-success me-1"></i>
-                                        <%= spec %>
+                                <% if (asset.isAvailable===false || (asset.quantity && asset.quantity <=0)) { %>
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-2 small">
+                                        Currently Unavailable
                                     </span>
-                                    <% } %>
-                                        <% } else { %>
-                                            <span class="badge bg-light text-dark border p-2">Standard Industrial
-                                                Specs</span>
-                                            <span class="badge bg-light text-dark border p-2">Original Battery &
-                                                Charger</span>
-                                            <% } %>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- IoT Live GPS Telematics Card -->
-                <div class="card border-0 shadow-sm rounded-4 p-4 bg-dark text-white">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h6 class="fw-bold mb-0 text-white d-flex align-items-center gap-2">
-                            <span class="spinner-grow spinner-grow-sm text-danger"></span>
-                            Live IoT GPS Telematics Radar
-                        </h6>
-                        <span class="badge bg-secondary">Device: <%= asset.telematics ? asset.telematics.deviceId
-                                : 'GPS-RENTX-LIVE' %></span>
-                    </div>
-                    <div class="row g-3 text-center">
-                        <div class="col-4">
-                            <div class="p-3 bg-secondary bg-opacity-25 rounded-3">
-                                <small class="text-secondary d-block">Current Speed</small>
-                                <span class="fs-5 fw-bold text-info">
-                                    <%= asset.telematics ? asset.telematics.speed : 0 %> km/h
-                                </span>
+                                <% } else { %>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-2 small">
+                                        Available Stock: <%= asset.quantity || 1 %> Unit(s)
+                                    </span>
+                                <% } %>
                             </div>
                         </div>
-                        <div class="col-4">
-                            <div class="p-3 bg-secondary bg-opacity-25 rounded-3">
-                                <small class="text-secondary d-block">Battery Health</small>
-                                <span class="fs-5 fw-bold text-success">
-                                    <%= asset.telematics ? asset.telematics.battery : 98 %>%
-                                </span>
-                            </div>
-                        </div>
-                        <div class="col-4">
-                            <div class="p-3 bg-secondary bg-opacity-25 rounded-3">
-                                <small class="text-secondary d-block">Anti-Theft Engine Lock</small>
-                                <span class="fs-5 fw-bold text-warning"><i class="bi bi-shield-lock-fill"></i>
-                                    ARMED</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- RIGHT COLUMN: Sticky Booking & Price Card -->
-            <div class="col-lg-4">
-                <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top bg-white" style="top: 85px;">
-                    <h4 class="fw-bold mb-3">Rental Summary</h4>
-
-                    <!-- Daily Rate -->
-                    <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded-3 mb-3">
-                        <span class="text-secondary">Daily Rent Rate</span>
-                        <span class="fs-4 fw-bold text-primary">₹<%= asset.pricePerDay %> <small
-                                    class="fs-6 text-secondary font-monospace">/day</small></span>
-                    </div>
-
-                    <!-- Price & Inventory Breakdown -->
-                    <div class="d-flex justify-content-between align-items-center mb-2 small">
-                        <span class="text-secondary">Available Inventory</span>
-                        <span class="fw-bold text-dark">
-                            <%= asset.quantity || 1 %> Unit(s)
+                        <span class="badge bg-light text-dark border text-uppercase px-3 py-2">
+                            <%= asset.category %>
                         </span>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center mb-2 small">
-                        <span class="text-secondary">Security Deposit (Escrow Vault)</span>
-                        <span class="fw-bold text-success">₹<%= asset.securityDeposit %></span>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center mb-3 small">
-                        <span class="text-secondary">Platform Telematics & Insurance</span>
-                        <span class="fw-bold">₹199</span>
+                    <!-- Location & Host Info -->
+                    <div class="d-flex flex-wrap gap-3 align-items-center text-muted small my-3">
+                        <span><i class="bi bi-geo-alt me-1"></i><%= asset.location ? asset.location.address : 'Patna, Bihar' %></span>
+                        <span>·</span>
+                        <span>Host: <strong class="text-dark"><%= asset.host ? asset.host.name : 'Verified Host' %></strong></span>
+                        <span>·</span>
+                        <span style="color: #0f3d2e;" class="fw-semibold">
+                            <i class="bi bi-patch-check-fill me-1"></i>e-KYC Verified
+                        </span>
                     </div>
 
                     <hr class="my-3">
 
-                    <!-- Escrow Protection Alert Box -->
-                    <div class="alert alert-info py-2 small d-flex align-items-center gap-2 mb-4">
-                        <i class="bi bi-shield-fill-check fs-4 text-primary"></i>
-                        <div>
-                            <strong>Smart Escrow Guarantee:</strong><br>
-                            Security deposit is locked safely and refunded 100% on item return.
+                    <!-- Description -->
+                    <h5 class="fw-bold mt-3 text-dark">Equipment Overview</h5>
+                    <p class="text-muted lh-base mb-0">
+                        <%= asset.description %>
+                    </p>
+
+                    <!-- Specifications -->
+                    <h5 class="fw-bold mt-4 text-dark">Specifications &amp; Accessories</h5>
+                    <div class="row g-2 mt-1">
+                        <% if (asset.specs && asset.specs.length > 0) { %>
+                            <% for (let spec of asset.specs) { %>
+                                <div class="col-sm-6">
+                                    <div class="p-2 px-3 border rounded-2 bg-light small text-dark">
+                                        <i class="bi bi-check2 text-success me-2"></i><%= spec %>
+                                    </div>
+                                </div>
+                            <% } %>
+                        <% } else { %>
+                            <div class="col-sm-6">
+                                <div class="p-2 px-3 border rounded-2 bg-light small text-dark">Standard Industrial Specs</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="p-2 px-3 border rounded-2 bg-light small text-dark">Original Battery &amp; Charger</div>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editorial Live GPS Telematics Card -->
+            <div class="card border rounded-3 p-4 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+                        <span class="d-inline-block rounded-circle bg-success" style="width: 8px; height: 8px;"></span>
+                        Live GPS Telematics
+                    </h6>
+                    <span class="badge bg-light text-dark border font-monospace">
+                        Device: <%= asset.telematics ? asset.telematics.deviceId : 'GPS-RENTX-LIVE' %>
+                    </span>
+                </div>
+                <div class="row g-3 text-center">
+                    <div class="col-4">
+                        <div class="p-3 border rounded-2" style="background-color: #faf9f6;">
+                            <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Current Speed</small>
+                            <span class="fs-5 fw-bold text-dark">
+                                <%= asset.telematics ? asset.telematics.speed : 0 %> km/h
+                            </span>
                         </div>
                     </div>
-
-                    <!-- Book Now Button (Quantity check ke sath) -->
-                    <% if (asset.isAvailable===false || (asset.quantity && asset.quantity <=0)) { %>
-                        <button class="btn btn-secondary btn-lg w-100 py-3 fw-bold shadow-sm" disabled>
-                            <i class="bi bi-slash-circle me-1"></i> Currently Unavailable
-                        </button>
-                        <% } else { %>
-                            <a href="/bookings/new?assetId=<%= asset._id %>"
-                                class="btn btn-primary btn-lg w-100 py-3 fw-bold shadow-sm">
-                                Book with Escrow Protection &rarr;
-                            </a>
-                            <% } %>
+                    <div class="col-4">
+                        <div class="p-3 border rounded-2" style="background-color: #faf9f6;">
+                            <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Battery Health</small>
+                            <span class="fs-5 fw-bold" style="color: #0f3d2e;">
+                                <%= asset.telematics ? asset.telematics.battery : 98 %>%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 border rounded-2" style="background-color: #faf9f6;">
+                            <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Engine Lock</small>
+                            <span class="fs-6 fw-bold text-dark"><i class="bi bi-shield-lock me-1"></i>ARMED</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <!-- RIGHT COLUMN: Sticky Booking & Price Card -->
+        <div class="col-lg-4">
+            <div class="card border rounded-3 p-4 sticky-top bg-white" style="top: 85px;">
+                <div class="d-flex justify-content-between align-items-baseline pb-3 mb-3 border-bottom">
+                    <div>
+                        <span class="fs-3 fw-bold text-dark">₹<%= asset.pricePerDay %></span>
+                        <span class="text-muted small">/ day</span>
+                    </div>
+                    <span class="small fw-semibold" style="color: #0f3d2e;">Escrow Protected</span>
+                </div>
+
+                <!-- Price & Inventory Breakdown -->
+                <div class="d-flex justify-content-between align-items-center mb-2 small">
+                    <span class="text-muted">Available Inventory</span>
+                    <span class="fw-semibold text-dark"><%= asset.quantity || 1 %> Unit(s)</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2 small">
+                    <span class="text-muted">Refundable Security Deposit</span>
+                    <span class="fw-semibold text-dark">₹<%= asset.securityDeposit %></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3 small">
+                    <span class="text-muted">Telematics &amp; Insurance</span>
+                    <span class="fw-semibold text-dark">₹199</span>
+                </div>
+
+                <hr class="my-3">
+
+                <div class="p-3 border rounded-2 small text-muted mb-4" style="background-color: #faf9f6;">
+                    <strong class="text-dark d-block mb-1">Smart Escrow Guarantee</strong>
+                    Security deposit is held safely and refunded 100% upon verified return.
+                </div>
+
+                <% if (asset.isAvailable===false || (asset.quantity && asset.quantity <=0)) { %>
+                    <button class="btn btn-secondary w-100 py-3 fw-semibold rounded-2" disabled>
+                        Currently Unavailable
+                    </button>
+                <% } else { %>
+                    <a href="/bookings/new?assetId=<%= asset._id %>"
+                        class="btn btn-primary w-100 py-3 fw-semibold rounded-2">
+                        Request to Book &rarr;
+                    </a>
+                <% } %>
+            </div>
+        </div>
     </div>
+</div>

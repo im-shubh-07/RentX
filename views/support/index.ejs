@@ -1,217 +1,192 @@
 <% layout("/layouts/guestBoilerplate") %>
 
-    <div class="container py-4">
-        <!-- Header -->
-        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-            <div>
-                <h2 class="fw-bold text-dark mb-1">Help & Customer Support</h2>
-                <p class="text-secondary small mb-0">Escrow dispute resolution, handover assistance, and 24x7 emergency
-                    helpline.</p>
-            </div>
-            <a href="/assets" class="btn btn-outline-secondary btn-sm px-3 fw-semibold rounded-pill">
-                <i class="bi bi-arrow-left me-1"></i> Back to Marketplace
-            </a>
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Help &amp; Customer Support</h2>
+            <p class="text-muted small mb-0">
+                Escrow dispute resolution, handover assistance, and 24x7 emergency helpline.
+            </p>
         </div>
+        <a href="/assets" class="btn btn-outline-secondary btn-sm px-3 py-2 fw-semibold rounded-2 bg-white">
+            &larr; Back to Marketplace
+        </a>
+    </div>
 
-        <!-- Quick Action Cards (WhatsApp & Call) -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-6">
-                <div
-                    class="card border-0 shadow-sm rounded-4 p-3 bg-white d-flex flex-row align-items-center justify-content-between">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="bg-success bg-opacity-10 text-success p-3 rounded-circle fs-3">
-                            <i class="bi bi-whatsapp"></i>
-                        </div>
-                        <div>
-                            <h6 class="fw-bold text-dark mb-0">Instant WhatsApp Support</h6>
-                            <small class="text-muted">Live chat with Escrow Officer (10 AM - 8 PM)</small>
-                        </div>
+    <!-- Quick Action Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card border rounded-3 p-3 bg-white d-flex flex-row align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-2 px-3 rounded-2 fs-4" style="background-color: #ecfdf5; color: #0f3d2e;">
+                        <i class="bi bi-whatsapp"></i>
                     </div>
-                    <a href="https://wa.me/919876543210?text=Hi%20RentX%20Support,%20I%20need%20help%20with%20my%20rental."
-                        target="_blank" class="btn btn-success btn-sm rounded-pill px-3 fw-bold">
-                        Chat Now &rarr;
-                    </a>
-                </div>
-            </div>
-
-            <div class="col-md-6">
-                <div
-                    class="card border-0 shadow-sm rounded-4 p-3 bg-white d-flex flex-row align-items-center justify-content-between">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-circle fs-3">
-                            <i class="bi bi-telephone-fill"></i>
-                        </div>
-                        <div>
-                            <h6 class="fw-bold text-dark mb-0">Toll-Free Helpline</h6>
-                            <small class="text-muted">1800-RENTX-24 (Toll Free 24x7)</small>
-                        </div>
+                    <div>
+                        <h6 class="fw-bold text-dark mb-0">Instant WhatsApp Support</h6>
+                        <small class="text-muted">Live chat with Escrow Officer (10 AM - 8 PM)</small>
                     </div>
-                    <a href="tel:18001234567" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold">
-                        Call Now
-                    </a>
                 </div>
+                <a href="https://wa.me/919876543210?text=Hi%20RentX%20Support,%20I%20need%20help%20with%20my%20rental."
+                    target="_blank" class="btn btn-sm rounded-2 px-3 fw-semibold text-white shrink-0" style="background-color: #0f3d2e;">
+                    Chat &rarr;
+                </a>
             </div>
         </div>
 
-        <div class="row g-4">
-            <!-- Left Column: Raise Ticket Form -->
-            <div class="col-lg-7">
-                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
-                    <div class="d-flex align-items-center gap-2 mb-3">
-                        <i class="bi bi-ticket-detailed-fill text-primary fs-4"></i>
-                        <h5 class="fw-bold text-dark mb-0">Raise a Support Ticket / Dispute</h5>
+        <div class="col-md-6">
+            <div class="card border rounded-3 p-3 bg-white d-flex flex-row align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-2 px-3 rounded-2 fs-4 bg-light text-dark border">
+                        <i class="bi bi-telephone"></i>
                     </div>
-                    <p class="text-secondary small mb-4">
-                        Facing issues with payment, security deposit refund, machinery damage, or handover PIN? Submit a
-                        ticket and our dispute mediation team will respond within 2 hours.
-                    </p>
-
-                    <form action="/support/ticket" method="POST">
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold text-dark">Issue Category</label>
-                                <select name="category" class="form-select" required>
-                                    <option value="escrow_payment">Escrow Deposit & Refund Issue</option>
-                                    <option value="damage_dispute">Equipment Damage Dispute</option>
-                                    <option value="handover_pin">Handover & 4-Digit PIN Issue</option>
-                                    <option value="account_kyc">KYC Verification / Account</option>
-                                    <option value="general" selected>General Question</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold text-dark">Booking Contract ID (Optional)</label>
-                                <input type="text" name="contractId" class="form-control" placeholder="e.g. #b27e5b">
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark">Subject</label>
-                            <input type="text" name="subject" class="form-control"
-                                placeholder="e.g. Deposit not refunded after inspection" required>
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label small fw-bold text-dark">Detailed Description</label>
-                            <textarea name="message" class="form-control" rows="4"
-                                placeholder="Explain the situation in detail with dates and equipment name..."
-                                required></textarea>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary fw-bold w-100 py-2 rounded-3 shadow-sm">
-                            <i class="bi bi-send-fill me-1"></i> Submit Support Ticket
-                        </button>
-                    </form>
-                </div>
-
-                <!-- FAQs Accordion -->
-                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-                    <h5 class="fw-bold text-dark mb-3"><i
-                            class="bi bi-question-circle-fill text-warning me-2"></i>Frequently Asked Questions</h5>
-
-                    <div class="accordion accordion-flush" id="faqAccordion">
-                        <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed fw-semibold text-dark" type="button"
-                                    data-bs-toggle="collapse" data-bs-target="#faq1">
-                                    Security Deposit kab aur kaise wapas milega?
-                                </button>
-                            </h2>
-                            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                                <div class="accordion-body text-secondary small">
-                                    Jaise hi aap equipment host ko return karenge aur host inspection photo upload
-                                    karega, Admin 2-4 ghante ke andar deposit aapke original payment method par refund
-                                    kar deta hai.
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed fw-semibold text-dark" type="button"
-                                    data-bs-toggle="collapse" data-bs-target="#faq2">
-                                    Handover PIN kya hai aur kab dena hota hai?
-                                </button>
-                            </h2>
-                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                                <div class="accordion-body text-secondary small">
-                                    Escrow payment complete hone ke baad Guest Dashboard par ek 4-digit PIN generate
-                                    hota hai. Jab aap physically host se milte hain aur machine inspect kar lete hain,
-                                    tab ye PIN host ko dein taaki handover confirm ho sake.
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed fw-semibold text-dark" type="button"
-                                    data-bs-toggle="collapse" data-bs-target="#faq3">
-                                    Agar machine use ke dauran kharab ho jaye toh kya hoga?
-                                </button>
-                            </h2>
-                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                                <div class="accordion-body text-secondary small">
-                                    Handover ke time ki Before-Use Photo aur return ke time ki After-Use Photo ka RentX
-                                    team audit karegi. Agar normal wear-and-tear hai toh guest par charge nahi lagega,
-                                    agar physical damage hai toh deposit me se repair cost adjust hogi.
-                                </div>
-                            </div>
-                        </div>
+                    <div>
+                        <h6 class="fw-bold text-dark mb-0">Toll-Free Helpline</h6>
+                        <small class="text-muted">1800-RENTX-24 (Toll Free 24x7)</small>
                     </div>
                 </div>
-            </div>
-
-            <!-- Right Column: My Raised Tickets & Status -->
-            <div class="col-lg-5">
-                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top" style="top: 85px;">
-                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history me-2 text-primary"></i>My Support
-                        Tickets (<%= myTickets.length %>)</h5>
-
-                    <% if (myTickets.length===0) { %>
-                        <div class="text-center py-4 bg-light rounded-3 border">
-                            <i class="bi bi-inbox fs-2 text-muted d-block mb-1"></i>
-                            <span class="text-secondary small">No tickets raised yet.</span>
-                        </div>
-                        <% } else { %>
-                            <div class="d-flex flex-column gap-3">
-                                <% myTickets.forEach(ticket=> { %>
-                                    <div class="p-3 bg-light rounded-3 border">
-                                        <div class="d-flex justify-content-between align-items-start mb-1">
-                                            <h6 class="fw-bold text-dark mb-0">
-                                                <%= ticket.subject %>
-                                            </h6>
-                                            <% if (ticket.status==='open' ) { %>
-                                                <span class="badge bg-warning text-dark small rounded-pill">Open</span>
-                                                <% } else if (ticket.status==='in_progress' ) { %>
-                                                    <span class="badge bg-info text-dark small rounded-pill">In
-                                                        Review</span>
-                                                    <% } else { %>
-                                                        <span
-                                                            class="badge bg-success small rounded-pill">Resolved</span>
-                                                        <% } %>
-                                        </div>
-                                        <small class="text-muted d-block mb-2">
-                                            Category: <%= ticket.category.replace(/_/g, ' ' ) %> &bull; <%= new
-                                                    Date(ticket.createdAt).toLocaleDateString('en-IN') %>
-                                        </small>
-                                        <p class="text-secondary small mb-2">
-                                            <%= ticket.message %>
-                                        </p>
-
-                                        <% if (ticket.adminReply) { %>
-                                            <div
-                                                class="p-2 rounded bg-white border border-success border-opacity-25 small mt-2">
-                                                <strong class="text-success d-block"><i
-                                                        class="bi bi-reply-fill me-1"></i>Support Team Reply:</strong>
-                                                <span class="text-dark">
-                                                    <%= ticket.adminReply %>
-                                                </span>
-                                            </div>
-                                            <% } %>
-                                    </div>
-                                    <% }); %>
-                            </div>
-                            <% } %>
-                </div>
+                <a href="tel:18001234567" class="btn btn-outline-primary btn-sm rounded-2 px-3 fw-semibold bg-white shrink-0">
+                    Call Now
+                </a>
             </div>
         </div>
     </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Raise Ticket Form & FAQs -->
+        <div class="col-lg-7">
+            <div class="card border rounded-3 p-4 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-1">Raise a Support Ticket / Dispute</h5>
+                <p class="text-muted small mb-4">
+                    Facing issues with payment, deposit refund, damage, or handover PIN? Our mediation team responds within 2 hours.
+                </p>
+
+                <form action="/support/ticket" method="POST">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">Issue Category</label>
+                            <select name="category" class="form-select" required>
+                                <option value="escrow_payment">Escrow Deposit &amp; Refund Issue</option>
+                                <option value="damage_dispute">Equipment Damage Dispute</option>
+                                <option value="handover_pin">Handover &amp; 4-Digit PIN Issue</option>
+                                <option value="account_kyc">KYC Verification / Account</option>
+                                <option value="general" selected>General Question</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">Booking Contract ID (Optional)</label>
+                            <input type="text" name="contractId" class="form-control" placeholder="e.g. #b27e5b">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-dark">Subject</label>
+                        <input type="text" name="subject" class="form-control"
+                            placeholder="e.g. Deposit not refunded after inspection" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold text-dark">Detailed Description</label>
+                        <textarea name="message" class="form-control" rows="4"
+                            placeholder="Explain the situation in detail with dates and equipment name..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary fw-semibold w-100 py-2 rounded-2">
+                        Submit Support Ticket
+                    </button>
+                </form>
+            </div>
+
+            <!-- FAQs -->
+            <div class="card border rounded-3 p-4 bg-white">
+                <h5 class="fw-bold text-dark mb-3">Frequently Asked Questions</h5>
+
+                <div class="accordion accordion-flush" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold text-dark" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#faq1">
+                                Security Deposit kab aur kaise wapas milega?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted small">
+                                Jaise hi aap equipment host ko return karenge aur host inspection photo upload karega, Admin 2-4 ghante ke andar deposit aapke original payment method par refund kar deta hai.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold text-dark" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#faq2">
+                                Handover PIN kya hai aur kab dena hota hai?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted small">
+                                Escrow payment complete hone ke baad Guest Dashboard par ek 4-digit PIN generate hota hai. Jab aap physically host se milte hain aur machine inspect kar lete hain, tab ye PIN host ko dein taaki handover confirm ho sake.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold text-dark" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#faq3">
+                                Agar machine use ke dauran kharab ho jaye toh kya hoga?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted small">
+                                Handover ke time ki Before-Use Photo aur return ke time ki After-Use Photo ka RentX team audit karegi. Agar normal wear-and-tear hai toh guest par charge nahi lagega, agar physical damage hai toh deposit me se repair cost adjust hogi.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: My Raised Tickets -->
+        <div class="col-lg-5">
+            <div class="card border rounded-3 p-4 bg-white sticky-top" style="top: 85px;">
+                <h5 class="fw-bold text-dark mb-3">My Support Tickets (<%= myTickets.length %>)</h5>
+
+                <% if (myTickets.length === 0) { %>
+                    <div class="text-center py-4 rounded-2 border" style="background-color: #faf9f6;">
+                        <i class="bi bi-inbox fs-2 text-muted d-block mb-1"></i>
+                        <span class="text-muted small">No tickets raised yet.</span>
+                    </div>
+                <% } else { %>
+                    <div class="d-flex flex-column gap-3">
+                        <% myTickets.forEach(ticket => { %>
+                            <div class="p-3 rounded-2 border" style="background-color: #faf9f6;">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                    <h6 class="fw-bold text-dark mb-0"><%= ticket.subject %></h6>
+                                    <% if (ticket.status === 'open') { %>
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Open</span>
+                                    <% } else if (ticket.status === 'in_progress') { %>
+                                        <span class="badge bg-light text-dark border">In Review</span>
+                                    <% } else { %>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Resolved</span>
+                                    <% } %>
+                                </div>
+                                <small class="text-muted d-block mb-2">
+                                    Category: <%= ticket.category.replace(/_/g, ' ') %> · <%= new Date(ticket.createdAt).toLocaleDateString('en-IN') %>
+                                </small>
+                                <p class="text-muted small mb-2"><%= ticket.message %></p>
+
+                                <% if (ticket.adminReply) { %>
+                                    <div class="p-2 rounded bg-white border small mt-2" style="border-left: 3px solid #0f3d2e !important;">
+                                        <strong class="d-block" style="color: #0f3d2e;">Support Team Reply:</strong>
+                                        <span class="text-dark"><%= ticket.adminReply %></span>
+                                    </div>
+                                <% } %>
+                            </div>
+                        <% }); %>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>

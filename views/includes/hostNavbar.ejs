@@ -1,53 +1,44 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm py-2">
+<nav class="navbar navbar-expand-lg navbar-light rx-navbar sticky-top py-3">
     <div class="container">
 
         <!-- 1. RentX Logo -->
-        <a class="navbar-brand fw-bold fs-4 d-flex align-items-center text-white" href="/host/dashboard">
-            <i class="bi bi-shield-check text-primary me-2"></i>Rent<span class="text-primary">X</span>
+        <a class="navbar-brand fw-bold fs-4 d-flex align-items-center" href="/host/dashboard">
+            Rent<span class="text-primary">X</span>
         </a>
 
         <!-- Mobile Toggler -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#hostNav">
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#hostNav">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="hostNav">
             <!-- 2. Left Menu (Host Links) -->
-            <ul class="navbar-nav me-auto">
+            <ul class="navbar-nav me-auto ms-lg-4 gap-lg-2">
                 <li class="nav-item">
-                    <a class="nav-link text-white-50" href="/host/dashboard">
-                        <i class="bi bi-speedometer2 me-1"></i> Dashboard
-                    </a>
-                </li>
-                <!-- 🔴 MY LISTED ITEMS BUTTON (Remove karne ke liye) -->
-                <li class="nav-item">
-                    <a class="nav-link text-white-50" href="/host/listings">
-                        <i class="bi bi-collection me-1"></i> My Listed Items
-                    </a>
+                    <a class="nav-link" href="/host/dashboard">Dashboard</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-white-50" href="/assets/new">
-                        <i class="bi bi-plus-circle me-1"></i> List Equipment
-                    </a>
+                    <a class="nav-link" href="/host/listings">My Listed Items</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/assets/new">List Equipment</a>
                 </li>
             </ul>
 
-            <!-- 3. Right Menu (Hamburger Profile Menu) -->
+            <!-- 3. Right Menu -->
             <ul class="navbar-nav ms-auto align-items-center gap-2">
 
                 <% if (typeof currUser !=='undefined' && currUser) { %>
                     <div class="dropdown">
-                        <!-- 🍔 SAME HAMBURGER + PROFILE PILL BUTTON -->
                         <button
-                            class="btn btn-outline-secondary text-white border-secondary rounded-pill px-3 py-1 d-flex align-items-center gap-2 dropdown-toggle"
+                            class="btn btn-outline-secondary bg-white text-dark border rounded-pill px-3 py-1 d-flex align-items-center gap-2 dropdown-toggle"
                             type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-list fs-5"></i>
                             <i class="bi bi-person-circle fs-5 text-primary"></i>
                         </button>
 
-                        <ul class="dropdown-menu dropdown-menu-end shadow-lg rounded-3 p-2 mt-2"
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 p-2 mt-2"
                             style="min-width: 240px;">
-                            <!-- User Info Header -->
                             <li class="px-3 py-2 border-bottom mb-1">
                                 <div class="fw-bold text-dark">
                                     <%= currUser.name %>
@@ -56,8 +47,7 @@
                                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
                                         Host
                                     </span>
-                                    <span
-                                        class="badge bg-success-subtle text-success border border-success-subtle ms-1">
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">
                                         <i class="bi bi-shield-check"></i> 100 Trust
                                     </span>
                                 </div>
@@ -68,28 +58,23 @@
                                     <i class="bi bi-speedometer2 text-primary me-2"></i> Host Dashboard
                                 </a>
                             </li>
-
                             <li>
                                 <a class="dropdown-item py-2 rounded-2" href="/host/listings">
                                     <i class="bi bi-collection text-primary me-2"></i> My Listed Items
                                 </a>
                             </li>
-
                             <li>
                                 <a class="dropdown-item py-2 rounded-2" href="/assets/new">
                                     <i class="bi bi-plus-circle text-success me-2"></i> List New Equipment
                                 </a>
                             </li>
-
                             <li>
                                 <a class="dropdown-item py-2 rounded-2" href="/profile">
                                     <i class="bi bi-pencil-square text-secondary me-2"></i> Edit Profile
                                 </a>
                             </li>
 
-                            <li>
-                                <hr class="dropdown-divider my-1">
-                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
 
                             <li>
                                 <a class="dropdown-item py-2 text-danger rounded-2" href="/logout">
@@ -98,11 +83,11 @@
                             </li>
                         </ul>
                     </div>
-                    <% } else { %>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="/login">Host Login</a>
-                        </li>
-                        <% } %>
+                <% } else { %>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/login">Host Login</a>
+                    </li>
+                <% } %>
 
             </ul>
         </div>
