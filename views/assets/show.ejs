@@ -26,7 +26,7 @@
                                 <%= asset.title %>
                             </h2>
                             <div>
-                                <% if (asset.isAvailable===false || (asset.quantity && asset.quantity <=0)) { %>
+                                <% if (asset.isAvailable === false || (asset.quantity && asset.quantity <= 0)) { %>
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-2 small">
                                         Currently Unavailable
                                     </span>
@@ -42,7 +42,7 @@
                         </span>
                     </div>
 
-                    <!-- Location & Host Info -->
+                    <!-- Location, Host Info & Live Rating -->
                     <div class="d-flex flex-wrap gap-3 align-items-center text-muted small my-3">
                         <span><i class="bi bi-geo-alt me-1"></i><%= asset.location ? asset.location.address : 'Patna, Bihar' %></span>
                         <span>·</span>
@@ -51,6 +51,12 @@
                         <span style="color: #0f3d2e;" class="fw-semibold">
                             <i class="bi bi-patch-check-fill me-1"></i>e-KYC Verified
                         </span>
+                        <% if (asset.reviewCount && asset.reviewCount > 0) { %>
+                            <span>·</span>
+                            <span class="fw-semibold text-dark">
+                                <span class="text-warning">★</span> <%= asset.averageRating %> (<%= asset.reviewCount %> review<%= asset.reviewCount > 1 ? 's' : '' %>)
+                            </span>
+                        <% } %>
                     </div>
 
                     <hr class="my-3">
@@ -120,6 +126,38 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Verified Renter Reviews -->
+            <div class="card border rounded-3 p-4 bg-white mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0 text-dark">Verified Renter Reviews</h6>
+                    <% if (typeof reviews !== 'undefined' && reviews.length > 0) {
+                        const avg = asset.averageRating || (reviews.reduce((s, r) => s + (r.review.rating || 5), 0) / reviews.length).toFixed(1);
+                    %>
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                            ★ <%= avg %> (<%= reviews.length %> review<%= reviews.length > 1 ? 's' : '' %>)
+                        </span>
+                    <% } else { %>
+                        <span class="badge bg-light text-muted border">No reviews yet</span>
+                    <% } %>
+                </div>
+
+                <% if (typeof reviews !== 'undefined' && reviews.length > 0) { %>
+                    <div class="d-flex flex-column gap-3">
+                        <% reviews.forEach(r => { %>
+                            <div class="p-3 border rounded-2" style="background-color: #faf9f6;">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong class="small text-dark"><%= r.guestName || 'Verified Renter' %></strong>
+                                    <span class="text-warning small"><%= '★'.repeat(r.review.rating || 5) %></span>
+                                </div>
+                                <p class="text-muted small mb-0"><%= r.review.comment %></p>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <p class="text-muted small mb-0">Be the first to rent and review this equipment!</p>
+                <% } %>
+            </div>
         </div>
 
         <!-- RIGHT COLUMN: Sticky Booking & Price Card -->
@@ -156,7 +194,7 @@
                     Security deposit is held safely and refunded 100% upon verified return.
                 </div>
 
-                <% if (asset.isAvailable===false || (asset.quantity && asset.quantity <=0)) { %>
+                <% if (asset.isAvailable === false || (asset.quantity && asset.quantity <= 0)) { %>
                     <button class="btn btn-secondary w-100 py-3 fw-semibold rounded-2" disabled>
                         Currently Unavailable
                     </button>

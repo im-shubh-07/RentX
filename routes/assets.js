@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Asset = require("../models/Assets.js");
 const User = require("../models/User.js");
+const Booking = require("../models/Booking.js");
 const { isHost } = require("../middleware/auth.js");
 const upload = require("../config/multer.js");
 
@@ -82,10 +83,16 @@ router.post("/", isHost, upload.single("imageFile"), async (req, res) => {
   }
 });
 
-// EQUIPMENT DETAILS
+// EQUIPMENT DETAILS (With Verified Guest Reviews)
 router.get("/:id", async (req, res) => {
   const asset = await Asset.findById(req.params.id).populate("host");
-  res.render("assets/show.ejs", { asset });
+  const reviews = await Booking.find({
+    asset: req.params.id,
+    bookingStatus: "completed",
+    "review.comment": { $ne: "" },
+  }).sort({ updatedAt: -1 });
+
+  res.render("assets/show.ejs", { asset, reviews });
 });
 
 // EDIT EQUIPMENT FORM

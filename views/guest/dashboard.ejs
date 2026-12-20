@@ -43,6 +43,9 @@
                     } else if (booking.bookingStatus === 'return_inspection_passed' || booking.bookingStatus === 'completed') {
                         statusStep = 5;
                         statusLabel = "Step 5 of 5 · Completed";
+                    } else if (booking.bookingStatus === 'cancelled') {
+                        statusStep = 0;
+                        statusLabel = "Cancelled";
                     }
                 %>
 
@@ -73,6 +76,8 @@
                                     <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-2">Completed</span>
                                 <% } else if (booking.bookingStatus === 'rejected_by_host') { %>
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-2">Rejected</span>
+                                <% } else if (booking.bookingStatus === 'cancelled') { %>
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 rounded-2">Cancelled</span>
                                 <% } %>
                             </div>
                         </div>
@@ -135,10 +140,16 @@
 
                             <!-- DYNAMIC LIFECYCLE ACTION PANEL -->
                             <% if (booking.bookingStatus === 'pending_host_approval') { %>
-                                <div class="p-3 rounded-2 border text-dark small" style="background-color: #faf9f6;">
+                                <div class="p-3 rounded-2 border text-dark small mb-3" style="background-color: #faf9f6;">
                                     <strong class="d-block">Waiting for Host Confirmation</strong>
                                     <span class="text-muted">Host has received your request. Once accepted, you can pay into Escrow.</span>
                                 </div>
+                                <form action="/bookings/<%= booking._id %>/cancel" method="POST"
+                                    onsubmit="return confirm('Kya aap ye booking cancel karna chahte hain?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm w-100 rounded-2 fw-semibold">
+                                        Cancel Request
+                                    </button>
+                                </form>
 
                             <% } else if (booking.bookingStatus === 'accepted_by_host') { %>
                                 <div class="p-3 rounded-2 border small mb-3" style="background-color: #ecfdf5; border-color: #a7f3d0 !important;">
@@ -146,9 +157,15 @@
                                     <span class="text-muted">Pay into Escrow to generate your secret Handover PIN.</span>
                                 </div>
                                 <a href="/bookings/<%= booking._id %>/pay"
-                                    class="btn w-100 py-2 fw-semibold rounded-2 text-white" style="background-color: #0f3d2e;">
+                                    class="btn w-100 py-2 fw-semibold rounded-2 text-white mb-2" style="background-color: #0f3d2e;">
                                     Proceed to Escrow Payment (₹<%= booking.totalPaid %>) &rarr;
                                 </a>
+                                <form action="/bookings/<%= booking._id %>/cancel" method="POST"
+                                    onsubmit="return confirm('Cancel karne par reserved stock wapas marketplace par chala jayega. Cancel karein?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm w-100 rounded-2 fw-semibold">
+                                        Cancel Booking
+                                    </button>
+                                </form>
 
                             <% } else if (booking.bookingStatus === 'paid_escrow_locked') { %>
                                 <div class="p-3 rounded-2 border text-center" style="background-color: #faf9f6;">
@@ -186,14 +203,47 @@
                                 </div>
 
                             <% } else if (booking.bookingStatus === 'completed') { %>
-                                <div class="p-3 rounded-2 border small" style="background-color: #ecfdf5; border-color: #a7f3d0 !important;">
+                                <div class="p-3 rounded-2 border small mb-3" style="background-color: #ecfdf5; border-color: #a7f3d0 !important;">
                                     <strong class="text-dark">Rental Completed!</strong> Security deposit of
                                     ₹<%= booking.securityDeposit || booking.depositAmount || 0 %> has been refunded.
                                 </div>
 
+                                <% if (booking.review && booking.review.comment) { %>
+                                    <div class="p-3 rounded-2 border bg-light small">
+                                        <div class="fw-bold text-dark mb-1">
+                                            Your Review: <span class="text-warning"><%= '★'.repeat(booking.review.rating || 5) %></span> (<%= booking.review.rating || 5 %>/5)
+                                        </div>
+                                        <div class="text-muted"><%= booking.review.comment %></div>
+                                    </div>
+                                <% } else { %>
+                                    <form action="/bookings/<%= booking._id %>/review" method="POST" class="p-3 rounded-2 border bg-light">
+                                        <div class="fw-bold text-dark small mb-2">Rate Your Rental Experience</div>
+                                        <div class="mb-2">
+                                            <select name="rating" class="form-select form-select-sm" required>
+                                                <option value="5">★★★★★ (5/5) Excellent</option>
+                                                <option value="4">★★★★☆ (4/5) Good</option>
+                                                <option value="3">★★★☆☆ (3/5) Average</option>
+                                                <option value="2">★★☆☆☆ (2/5) Poor</option>
+                                                <option value="1">★☆☆☆☆ (1/5) Very Bad</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-2">
+                                            <textarea name="comment" rows="2" class="form-control form-control-sm" placeholder="Share equipment condition & host experience..." required></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-sm btn-primary fw-semibold w-100 rounded-2">
+                                            Submit Review
+                                        </button>
+                                    </form>
+                                <% } %>
+
                             <% } else if (booking.bookingStatus === 'rejected_by_host') { %>
                                 <div class="p-3 rounded-2 bg-danger-subtle border border-danger-subtle text-danger small">
                                     This request was declined by the host. Please explore other equipment.
+                                </div>
+
+                            <% } else if (booking.bookingStatus === 'cancelled') { %>
+                                <div class="p-3 rounded-2 border text-muted small" style="background-color: #faf9f6;">
+                                    You cancelled this booking. Reserved stock has been released back to marketplace.
                                 </div>
                             <% } %>
                         </div>

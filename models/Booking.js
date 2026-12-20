@@ -77,6 +77,7 @@ const bookingSchema = new mongoose.Schema(
         "paid_escrow_locked",
         "asset_handed_over",
         "return_inspection_passed",
+        "damage_reported",
         "completed",
         "cancelled",
       ],
@@ -104,6 +105,14 @@ const bookingSchema = new mongoose.Schema(
       damageReported: {
         type: Boolean,
         default: false,
+      },
+      conditionNote: {
+        type: String,
+        default: "",
+      },
+      estimatedDamageCost: {
+        type: Number,
+        default: 0,
       },
     },
     review: {

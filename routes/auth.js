@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const bcrypt = require("bcryptjs");
 const User = require("../models/User.js");
 const { isLoggedIn } = require("../middleware/auth.js");
 
@@ -19,18 +20,25 @@ router.get("/registration", (req, res) => {
 });
 
 router.post("/registration", async (req, res) => {
-  const userData = req.body;
+  try {
+    const userData = req.body;
 
-  if (userData.role === "guest") {
-    userData.kycStatus = "verified";
-    userData.trustScore = 100;
-  } else {
-    userData.kycStatus = "pending";
+    if (userData.role === "guest") {
+      userData.kycStatus = "verified";
+      userData.trustScore = 100;
+    } else {
+      userData.kycStatus = "pending";
+    }
+
+    // Password ko bcrypt se hash karein
+    userData.password = await bcrypt.hash(userData.password, 10);
+
+    const newUser = new User(userData);
+    await newUser.save();
+    res.redirect("/login");
+  } catch (err) {
+    res.send(`Registration Error: ${err.message} <a href='/registration'>Try Again</a>`);
   }
-
-  const newUser = new User(userData);
-  await newUser.save();
-  res.redirect("/login");
 });
 
 // LOGIN
@@ -39,25 +47,46 @@ router.get("/login", (req, res) => {
 });
 
 router.post("/login", async (req, res) => {
-  const { email, password } = req.body;
-  const user = await User.findOne({ email, password });
+  try {
+    const { email, password } = req.body;
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
 
-  if (!user) {
-    return res.send("Wrong email or password! <a href='/login'>Try Again</a>");
-  }
-
-  req.session.userId = user._id;
-  req.session.role = user.role;
-
-  req.session.save(() => {
-    if (user.role === "admin") {
-      res.redirect("/admin/dashboard");
-    } else if (user.role === "host") {
-      res.redirect("/host/dashboard");
-    } else {
-      res.redirect("/assets");
+    if (!user) {
+      return res.send("Wrong email or password! <a href='/login'>Try Again</a>");
     }
-  });
+
+    let isMatch = false;
+    if (user.password.startsWith("$2")) {
+      // Hashed password check
+      isMatch = await bcrypt.compare(password, user.password);
+    } else {
+      // Purane plain-text account ke liye fallback + auto-upgrade to hash
+      isMatch = user.password === password;
+      if (isMatch) {
+        user.password = await bcrypt.hash(password, 10);
+        await user.save();
+      }
+    }
+
+    if (!isMatch) {
+      return res.send("Wrong email or password! <a href='/login'>Try Again</a>");
+    }
+
+    req.session.userId = user._id;
+    req.session.role = user.role;
+
+    req.session.save(() => {
+      if (user.role === "admin") {
+        res.redirect("/admin/dashboard");
+      } else if (user.role === "host") {
+        res.redirect("/host/dashboard");
+      } else {
+        res.redirect("/assets");
+      }
+    });
+  } catch (err) {
+    res.status(500).send("Login Error: " + err.message);
+  }
 });
 
 // PROFILE

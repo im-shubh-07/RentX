@@ -124,28 +124,126 @@
                         }
                     </script>
 
-                <!-- STAGE 4: ASSET IN CUSTODY -->
+                <!-- STAGE 4: ASSET IN CUSTODY (RETURN INSPECTION + DAMAGE REPORT) -->
                 <% } else if (booking.bookingStatus === 'asset_handed_over') { %>
                     <div class="p-3 rounded-3 border" style="background-color: #faf9f6;">
-                        <div class="small text-dark mb-3">
-                            <strong>Equipment is in Guest's Custody.</strong> Return hone par inspect karein aur After-Use photo upload karein.
-                        </div>
+                        <h6 class="fw-bold text-dark mb-1">Return Inspection &amp; Condition Check</h6>
+                        <p class="small text-muted mb-3">
+                            Equipment return hone par After-Use photo upload karein aur select karein ki item kis condition me mila.
+                        </p>
 
                         <form action="/bookings/<%= booking._id %>/return-inspect" method="POST" enctype="multipart/form-data">
-                            <label class="form-label text-dark fw-semibold small">
-                                Upload After-Use Condition Photo (Return Inspection)
-                            </label>
-                            <input type="file" name="photoFile" class="form-control mb-2"
-                                accept="image/*" capture="environment" required>
-                            <small class="text-muted d-block mb-3">Submit se pehle scratches, damage ya missing accessories check karein.</small>
+                            <div class="mb-3">
+                                <label class="form-label text-dark fw-semibold small">
+                                    1. Upload After-Use Condition Photo
+                                </label>
+                                <input type="file" name="photoFile" class="form-control"
+                                    accept="image/*" capture="environment" required>
+                            </div>
 
-                            <button type="submit" class="btn fw-semibold w-100 py-2 rounded-2 text-white" style="background-color: #0f3d2e;">
+                            <div class="mb-3">
+                                <label class="form-label text-dark fw-semibold small d-block">
+                                    2. Equipment Return Condition
+                                </label>
+                                <div class="row g-2">
+                                    <div class="col-sm-6">
+                                        <label class="d-flex align-items-start gap-2 p-3 bg-white border rounded-2 h-100" style="cursor: pointer;">
+                                            <input type="radio" name="inspectionResult" value="good" class="form-check-input mt-1" checked onchange="toggleDamageFields()">
+                                            <div>
+                                                <div class="fw-bold text-success small">Good Condition</div>
+                                                <small class="text-muted">No damage — Pass inspection</small>
+                                            </div>
+                                        </label>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="d-flex align-items-start gap-2 p-3 bg-white border rounded-2 h-100" style="cursor: pointer;">
+                                            <input type="radio" name="inspectionResult" value="damaged" class="form-check-input mt-1" onchange="toggleDamageFields()">
+                                            <div>
+                                                <div class="fw-bold text-danger small">Damage / Issue Found</div>
+                                                <small class="text-muted">Hold escrow &amp; inform Admin</small>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-dark fw-semibold small" id="noteLabel">
+                                    3. Condition Remarks (Optional)
+                                </label>
+                                <textarea name="conditionNote" id="conditionNote" rows="2" class="form-control"
+                                    placeholder="e.g. Received cleanly with all accessories..."></textarea>
+                            </div>
+
+                            <div class="mb-3" id="damageCostBox" style="display: none;">
+                                <label class="form-label text-danger fw-semibold small">
+                                    4. Estimated Repair / Damage Cost (₹)
+                                </label>
+                                <input type="number" name="estimatedDamageCost" id="estimatedDamageCost"
+                                    class="form-control" min="0" max="<%= booking.securityDeposit || 0 %>"
+                                    placeholder="e.g. 500 (Max Deposit: ₹<%= booking.securityDeposit || 0 %>)">
+                                <small class="text-muted">Admin will review Before vs After photos before releasing funds.</small>
+                            </div>
+
+                            <button type="submit" id="inspectionSubmitBtn"
+                                class="btn fw-semibold w-100 py-2 rounded-2 text-white" style="background-color: #0f3d2e;">
                                 Equipment Received in Good Condition (Pass Inspection)
                             </button>
                         </form>
                     </div>
 
-                <!-- STAGE 5: RETURN INSPECTION PASSED -->
+                    <script>
+                        function toggleDamageFields() {
+                            const isDamaged = document.querySelector('input[name="inspectionResult"]:checked').value === "damaged";
+                            const costBox = document.getElementById("damageCostBox");
+                            const noteLabel = document.getElementById("noteLabel");
+                            const noteInput = document.getElementById("conditionNote");
+                            const btn = document.getElementById("inspectionSubmitBtn");
+
+                            if (isDamaged) {
+                                costBox.style.display = "block";
+                                noteLabel.textContent = "3. Describe Damage / Condition Received (Required)";
+                                noteLabel.className = "form-label text-danger fw-semibold small";
+                                noteInput.placeholder = "Describe exact scratches, broken parts, or missing items...";
+                                noteInput.required = true;
+                                btn.style.backgroundColor = "";
+                                btn.className = "btn btn-danger fw-semibold w-100 py-2 rounded-2";
+                                btn.textContent = "Report Damage & Notify Admin (Hold Escrow)";
+                            } else {
+                                costBox.style.display = "none";
+                                noteLabel.textContent = "3. Condition Remarks (Optional)";
+                                noteLabel.className = "form-label text-dark fw-semibold small";
+                                noteInput.placeholder = "e.g. Received cleanly with all accessories...";
+                                noteInput.required = false;
+                                btn.className = "btn fw-semibold w-100 py-2 rounded-2 text-white";
+                                btn.style.backgroundColor = "#0f3d2e";
+                                btn.textContent = "Equipment Received in Good Condition (Pass Inspection)";
+                            }
+                        }
+                    </script>
+
+                <!-- STAGE 5A: DAMAGE REPORTED (UNDER ADMIN REVIEW) -->
+                <% } else if (booking.bookingStatus === 'damage_reported') { %>
+                    <div class="alert alert-danger border-0 bg-danger bg-opacity-10 text-dark p-3 rounded-3 mb-0">
+                        <div class="fw-bold text-danger mb-1">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i> Damage Reported — Escrow Held for Admin Review
+                        </div>
+                        <p class="small mb-2">
+                            Admin ko inform kar diya gaya hai. Before vs After photos ke review ke baad Admin final settlement karega.
+                        </p>
+                        <% if (booking.inspectionStatus && booking.inspectionStatus.conditionNote) { %>
+                            <div class="p-2 bg-white border rounded-2 small mb-1">
+                                <strong>Reported Condition:</strong> <%= booking.inspectionStatus.conditionNote %>
+                            </div>
+                        <% } %>
+                        <% if (booking.inspectionStatus && booking.inspectionStatus.estimatedDamageCost > 0) { %>
+                            <div class="small fw-semibold text-danger">
+                                Estimated Repair Claim: ₹<%= booking.inspectionStatus.estimatedDamageCost %>
+                            </div>
+                        <% } %>
+                    </div>
+
+                <!-- STAGE 5B: RETURN INSPECTION PASSED -->
                 <% } else if (booking.bookingStatus === 'return_inspection_passed') { %>
                     <div class="border rounded-3 p-3" style="background-color: #faf9f6; border-left: 4px solid #b45309 !important;">
                         <div class="fw-bold text-dark">Inspection Passed — Ready for Final Settlement</div>
@@ -221,6 +319,8 @@
                     <span class="text-muted small">Escrow State</span>
                     <% if (booking.escrowStatus === 'held_in_escrow') { %>
                         <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 rounded-2">HELD_IN_ESCROW</span>
+                    <% } else if (booking.escrowStatus === 'disputed') { %>
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-2">DISPUTED (ADMIN REVIEW)</span>
                     <% } else if (booking.escrowStatus === 'released_to_host') { %>
                         <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-2">RELEASED</span>
                     <% } else { %>

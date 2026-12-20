@@ -102,6 +102,15 @@ const assetSchema = new mongoose.Schema(
       type: Boolean,
       default: true, // 🟢 Rent par jane par false hoga
     },
+    // ⭐ Auto-Updated Rating & Review Count
+    averageRating: {
+      type: Number,
+      default: 0,
+    },
+    reviewCount: {
+      type: Number,
+      default: 0,
+    },
     // IoT Live GPS Telematics
     telematics: {
       deviceId: {

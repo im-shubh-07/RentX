@@ -16,7 +16,7 @@
             </div>
             <h2 class="fw-bold text-dark mt-2 mb-0">Platform Overview &amp; Escrow Operations</h2>
             <p class="text-muted small mb-0 mt-1">
-                Real-time control over Escrow contracts, equipment verification, and payouts.
+                Real-time control over Escrow contracts, equipment verification, KYC, and support tickets.
             </p>
         </div>
         <div class="d-flex gap-2">
@@ -81,6 +81,12 @@
                 Users &amp; KYC (<%= users.length %>)
             </button>
         </li>
+        <li class="nav-item">
+            <button class="nav-link fw-semibold text-dark px-4 rounded-2" id="tickets-tab" data-bs-toggle="pill"
+                data-bs-target="#tickets-pane" type="button">
+                Support Tickets (<%= typeof tickets !== 'undefined' ? tickets.length : 0 %>)
+            </button>
+        </li>
     </ul>
 
     <!-- Tab Contents -->
@@ -119,6 +125,8 @@
                                         <td>
                                             <% if (booking.escrowStatus === 'held_in_escrow') { %>
                                                 <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Locked</span>
+                                            <% } else if (booking.escrowStatus === 'disputed') { %>
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Disputed</span>
                                             <% } else if (booking.escrowStatus === 'released_to_host') { %>
                                                 <span class="badge bg-success-subtle text-success border border-success-subtle">Released</span>
                                             <% } else if (booking.escrowStatus === 'unpaid') { %>
@@ -131,6 +139,22 @@
                                             <span class="badge bg-light text-dark border text-uppercase" style="font-size: 0.7rem;">
                                                 <%= booking.bookingStatus.replace(/_/g, ' ') %>
                                             </span>
+                                            <% if (booking.inspectionStatus && booking.inspectionStatus.damageReported) { %>
+                                                <div class="small text-danger fw-semibold mt-1" style="max-width: 220px;">
+                                                    ⚠ <%= booking.inspectionStatus.conditionNote %>
+                                                    <% if (booking.inspectionStatus.estimatedDamageCost > 0) { %>
+                                                        <span class="d-block">Claim: ₹<%= booking.inspectionStatus.estimatedDamageCost %></span>
+                                                    <% } %>
+                                                </div>
+                                                <div class="d-flex gap-1 mt-1">
+                                                    <% if (booking.beforeUsePhotos && booking.beforeUsePhotos[0]) { %>
+                                                        <a href="<%= booking.beforeUsePhotos[0] %>" target="_blank" class="badge bg-white text-dark border text-decoration-none">Before</a>
+                                                    <% } %>
+                                                    <% if (booking.afterUsePhotos && booking.afterUsePhotos[0]) { %>
+                                                        <a href="<%= booking.afterUsePhotos[0] %>" target="_blank" class="badge bg-white text-danger border text-decoration-none">After</a>
+                                                    <% } %>
+                                                </div>
+                                            <% } %>
                                         </td>
                                         <td class="text-end">
                                             <% if (booking.bookingStatus === 'return_inspection_passed') { %>
@@ -141,7 +165,7 @@
                                                         Release Payout &amp; Refund
                                                     </button>
                                                 </form>
-                                            <% } else if (booking.escrowStatus === 'held_in_escrow') { %>
+                                            <% } else if (booking.escrowStatus === 'held_in_escrow' || booking.escrowStatus === 'disputed') { %>
                                                 <form action="/admin/bookings/<%= booking._id %>/escrow-release"
                                                     method="POST" class="d-inline"
                                                     onsubmit="return confirm('Force release to host?');">
@@ -193,7 +217,7 @@
                                                 class="rounded-2 border" style="width: 40px; height: 40px; object-fit: cover;">
                                             <div>
                                                 <div><%= item.title %></div>
-                                                <small class="text-muted fw-normal"><%= item.location.city %></small>
+                                                <small class="text-muted fw-normal"><%= item.location ? item.location.city : 'Patna' %></small>
                                             </div>
                                         </div>
                                     </td>
@@ -238,7 +262,7 @@
             </div>
         </div>
 
-        <!-- 3. USERS TAB -->
+        <!-- 3. USERS & KYC TAB (WITH KYC DOCUMENT PREVIEW) -->
         <div class="tab-pane fade" id="users-pane">
             <div class="admin-card overflow-hidden">
                 <div class="p-3 border-bottom" style="background-color: #faf9f6;">
@@ -250,6 +274,7 @@
                             <tr>
                                 <th>User</th>
                                 <th>Role</th>
+                                <th>KYC Document Details</th>
                                 <th>KYC Status</th>
                                 <th class="text-end">Action</th>
                             </tr>
@@ -260,11 +285,31 @@
                                     <td>
                                         <div class="fw-semibold text-dark"><%= u.name %></div>
                                         <small class="text-muted"><%= u.email %></small>
+                                        <% if (u.phone) { %>
+                                            <small class="text-muted d-block"><i class="bi bi-telephone me-1"></i><%= u.phone %></small>
+                                        <% } %>
                                     </td>
                                     <td>
                                         <span class="badge bg-light text-dark border text-uppercase" style="font-size: 0.7rem;">
                                             <%= u.role %>
                                         </span>
+                                    </td>
+                                    <td>
+                                        <% if (u.kycDetails && u.kycDetails.isSubmitted) { %>
+                                            <div class="small text-dark fw-semibold">
+                                                <%= u.kycDetails.idType || 'ID' %>: <span class="font-monospace"><%= u.kycDetails.idNumber %></span>
+                                            </div>
+                                            <% if (u.kycDetails.address) { %>
+                                                <small class="text-muted d-block text-truncate" style="max-width: 220px;"><%= u.kycDetails.address %></small>
+                                            <% } %>
+                                            <% if (u.kycDetails.documentPhoto) { %>
+                                                <a href="<%= u.kycDetails.documentPhoto %>" target="_blank" class="btn btn-outline-primary btn-sm mt-1 py-0 px-2" style="font-size: 0.72rem;">
+                                                    <i class="bi bi-eye me-1"></i> View ID Photo
+                                                </a>
+                                            <% } %>
+                                        <% } else { %>
+                                            <span class="text-muted small">Not submitted</span>
+                                        <% } %>
                                     </td>
                                     <td>
                                         <span class="badge <%= u.kycStatus === 'verified' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' %>">
@@ -289,5 +334,223 @@
                 </div>
             </div>
         </div>
+
+        <!-- 4. SUPPORT TICKETS TAB -->
+        <div class="tab-pane fade" id="tickets-pane">
+            <div class="admin-card overflow-hidden">
+                <div class="p-3 border-bottom" style="background-color: #faf9f6;">
+                    <h6 class="fw-bold text-dark mb-0">Customer Support Tickets &amp; Disputes</h6>
+                </div>
+                <% if (typeof tickets === 'undefined' || tickets.length === 0) { %>
+                    <div class="p-5 text-center text-muted small">No support tickets raised yet.</div>
+                <% } else { %>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-dark-custom align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Category &amp; Contract</th>
+                                    <th>Subject &amp; Message</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Resolution</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% tickets.forEach(ticket => { %>
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold text-dark"><%= ticket.userName %></div>
+                                            <small class="text-muted d-block"><%= ticket.userEmail %></small>
+                                            <span class="badge bg-light text-dark border text-uppercase" style="font-size: 0.65rem;"><%= ticket.userRole %></span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border text-capitalize"><%= ticket.category.replace(/_/g, ' ') %></span>
+                                            <% if (ticket.contractId) { %>
+                                                <small class="text-muted d-block mt-1 font-monospace">Contract: <%= ticket.contractId %></small>
+                                            <% } %>
+                                        </td>
+                                        <td style="max-width: 300px;">
+                                            <div class="fw-semibold text-dark"><%= ticket.subject %></div>
+                                            <small class="text-muted d-block"><%= ticket.message %></small>
+                                            <% if (ticket.adminReply) { %>
+                                                <div class="small text-success mt-1">
+                                                    <strong>Reply:</strong> <%= ticket.adminReply %>
+                                                </div>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (ticket.status === 'resolved') { %>
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">Resolved</span>
+                                            <% } else { %>
+                                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Open</span>
+                                            <% } %>
+                                        </td>
+                                        <td class="text-end" style="min-width: 240px;">
+                                            <% if (ticket.status !== 'resolved') { %>
+                                                <form action="/admin/tickets/<%= ticket._id %>/resolve" method="POST" class="d-flex gap-1 justify-content-end">
+                                                    <input type="text" name="adminReply" class="form-control form-control-sm" placeholder="Reply to user..." required>
+                                                    <button type="submit" class="btn btn-sm fw-semibold text-white rounded-2" style="background-color: #0f3d2e;">
+                                                        Resolve
+                                                    </button>
+                                                </form>
+                                            <% } else { %>
+                                                <span class="text-muted small">Closed</span>
+                                            <% } %>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </div>
+        </div>
     </div>
 </div>
+
+<script>
+  // Remember active tab across manual refreshes
+  document.querySelectorAll('#adminTabs [data-bs-toggle="pill"]').forEach((tabBtn) => {
+    tabBtn.addEventListener("shown.bs.tab", (e) => {
+      const target = e.target.getAttribute("data-bs-target");
+      if (target) sessionStorage.setItem("adminActiveTab", target);
+    });
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const savedTab = sessionStorage.getItem("adminActiveTab");
+    if (savedTab) {
+      const btn = document.querySelector(`#adminTabs [data-bs-target="${savedTab}"]`);
+      if (btn && window.bootstrap) {
+        new bootstrap.Tab(btn).show();
+      }
+    }
+  });
+
+  // Run Admin actions via AJAX without reloading the page
+  document.addEventListener("submit", async (e) => {
+    const form = e.target;
+    if (!form || !form.action || !form.action.includes("/admin/")) return;
+
+    e.preventDefault();
+
+    const submitBtn = form.querySelector('button[type="submit"], button:not([type])');
+    const originalHtml = submitBtn ? submitBtn.innerHTML : "";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = "...";
+    }
+
+    try {
+      const res = await fetch(form.action, {
+        method: "POST",
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+          "Accept": "application/json",
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams(new FormData(form)),
+      });
+
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || "Action failed");
+
+      const row = form.closest("tr");
+
+      // 1. Delete Equipment -> remove row & update tab count
+      if (form.action.includes("/delete") && row) {
+        row.style.transition = "opacity 0.2s ease";
+        row.style.opacity = "0";
+        setTimeout(() => {
+          row.remove();
+          const remaining = document.querySelectorAll("#assets-pane tbody tr").length;
+          const assetsTab = document.getElementById("assets-tab");
+          if (assetsTab) assetsTab.textContent = `Equipment Approvals (${remaining})`;
+        }, 200);
+        return;
+      }
+
+      // 2. Approve / Reject Equipment -> update status badge & remove Approve/Reject buttons
+      if ((form.action.includes("/approve") || form.action.includes("/reject")) && row) {
+        const isApproved = form.action.includes("/approve");
+        const statusCell = row.querySelectorAll("td")[5];
+        if (statusCell) {
+          statusCell.innerHTML = isApproved
+            ? '<span class="badge bg-success-subtle text-success border border-success-subtle">Published</span>'
+            : '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Rejected</span>';
+        }
+        const actionCell = form.closest("td");
+        if (actionCell) {
+          actionCell.querySelectorAll('form[action*="/approve"], form[action*="/reject"]').forEach((f) => f.remove());
+        }
+        return;
+      }
+
+      // 3. Toggle User KYC -> update KYC badge & button label (note: 5 columns now, status is index 3)
+      if (form.action.includes("/toggle-kyc") && row) {
+        const verified = data.kycStatus === "verified";
+        const kycCell = row.querySelectorAll("td")[3];
+        if (kycCell) {
+          kycCell.innerHTML = verified
+            ? '<span class="badge bg-success-subtle text-success border border-success-subtle">verified</span>'
+            : '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">pending</span>';
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.className = `btn btn-outline-${verified ? "secondary" : "success"} btn-sm rounded-2`;
+          submitBtn.textContent = verified ? "Revoke KYC" : "Verify KYC";
+        }
+        return;
+      }
+
+      // 4. Escrow Actions -> update Escrow Vault, Status badge & replace buttons with Settled
+      if (
+        (form.action.includes("/release-final-escrow") ||
+          form.action.includes("/escrow-release") ||
+          form.action.includes("/escrow-refund")) &&
+        row
+      ) {
+        const cells = row.querySelectorAll("td");
+        const isRefund = data.escrowStatus === "refunded_to_guest";
+        if (cells[5]) {
+          cells[5].innerHTML = isRefund
+            ? '<span class="badge bg-light text-dark border">Refunded</span>'
+            : '<span class="badge bg-success-subtle text-success border border-success-subtle">Released</span>';
+        }
+        if (cells[6]) {
+          cells[6].innerHTML = `<span class="badge bg-light text-dark border text-uppercase" style="font-size: 0.7rem;">${data.bookingStatus}</span>`;
+        }
+        const actionCell = form.closest("td");
+        if (actionCell) {
+          actionCell.innerHTML = '<span class="text-muted small">Settled</span>';
+        }
+        return;
+      }
+
+      // 5. Resolve Support Ticket -> update status badge, show reply & close action
+      if (form.action.includes("/tickets/") && row) {
+        const cells = row.querySelectorAll("td");
+        if (cells[2] && data.adminReply) {
+          const replyDiv = document.createElement("div");
+          replyDiv.className = "small text-success mt-1";
+          replyDiv.innerHTML = `<strong>Reply:</strong> ${data.adminReply}`;
+          cells[2].appendChild(replyDiv);
+        }
+        if (cells[3]) {
+          cells[3].innerHTML = '<span class="badge bg-success-subtle text-success border border-success-subtle">Resolved</span>';
+        }
+        const actionCell = form.closest("td");
+        if (actionCell) {
+          actionCell.innerHTML = '<span class="text-muted small">Closed</span>';
+        }
+        return;
+      }
+    } catch (err) {
+      alert("Error: " + err.message);
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHtml;
+      }
+    }
+  });
+</script>

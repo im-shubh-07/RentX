@@ -213,9 +213,13 @@ router.post("/:id/handover-photo", isHost, upload.single("photoFile"), async (re
   }
 });
 
-// RETURN AFTER-USE PHOTO + PASS INSPECTION (Host)
+// RETURN AFTER-USE PHOTO + PASS INSPECTION OR REPORT DAMAGE TO ADMIN (Host)
 router.post("/:id/return-inspect", isHost, upload.single("photoFile"), async (req, res) => {
   try {
+    const { inspectionResult, conditionNote, estimatedDamageCost } = req.body;
+    const booking = await Booking.findById(req.params.id);
+    if (!booking) return res.redirect("/host/dashboard");
+
     let imageUrl = "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800";
     if (req.file) {
       imageUrl = req.file.path && req.file.path.startsWith("http")
@@ -223,15 +227,101 @@ router.post("/:id/return-inspect", isHost, upload.single("photoFile"), async (re
         : "/uploads/" + req.file.filename;
     }
 
-    const booking = await Booking.findById(req.params.id);
-    booking.bookingStatus = "return_inspection_passed";
     booking.afterUsePhotos.push(imageUrl);
-    await booking.save();
 
-    console.log("✅ After-Use Photo Uploaded & Inspection Passed for Booking:", req.params.id);
+    if (inspectionResult === "damaged") {
+      booking.bookingStatus = "damage_reported";
+      booking.escrowStatus = "disputed";
+      booking.inspectionStatus = {
+        isPassed: false,
+        damageReported: true,
+        conditionNote: (conditionNote || "Damage reported by host during return inspection.").trim(),
+        estimatedDamageCost: Math.max(0, Number(estimatedDamageCost) || 0),
+      };
+      console.log(`⚠️ Damage Reported for Booking #${req.params.id} (Est. ₹${booking.inspectionStatus.estimatedDamageCost})`);
+    } else {
+      booking.bookingStatus = "return_inspection_passed";
+      booking.inspectionStatus = {
+        isPassed: true,
+        damageReported: false,
+        conditionNote: (conditionNote || "Received in good condition.").trim(),
+        estimatedDamageCost: 0,
+      };
+      console.log("✅ After-Use Photo Uploaded & Inspection Passed for Booking:", req.params.id);
+    }
+
+    await booking.save();
     res.redirect("/host/track/" + req.params.id);
   } catch (err) {
     res.status(500).send("Inspection Error: " + err.message);
+  }
+});
+
+// GUEST CANCEL BOOKING (Before Escrow Payment -> Restores Stock)
+router.post("/:id/cancel", isGuest, async (req, res) => {
+  try {
+    const booking = await Booking.findOne({ _id: req.params.id, guest: req.session.userId });
+    if (!booking) return res.redirect("/guest/dashboard");
+
+    if (
+      booking.bookingStatus === "pending_host_approval" ||
+      booking.bookingStatus === "accepted_by_host"
+    ) {
+      if (booking.bookingStatus === "accepted_by_host" && booking.asset) {
+        const asset = await Asset.findById(booking.asset);
+        if (asset) {
+          asset.quantity = (Number(asset.quantity) || 0) + (Number(booking.quantity) || 1);
+          asset.isAvailable = true;
+          await asset.save();
+          console.log(`📈 Stock Restored on Guest Cancel: ${asset.title} -> ${asset.quantity}`);
+        }
+      }
+
+      booking.bookingStatus = "cancelled";
+      await booking.save();
+    }
+
+    res.redirect("/guest/dashboard");
+  } catch (err) {
+    res.status(500).send("Cancel Error: " + err.message);
+  }
+});
+
+// GUEST SUBMIT RATING & REVIEW + AUTO-UPDATE PRODUCT RATING
+router.post("/:id/review", isGuest, async (req, res) => {
+  try {
+    const { rating, comment } = req.body;
+    const booking = await Booking.findOne({ _id: req.params.id, guest: req.session.userId });
+    if (!booking || booking.bookingStatus !== "completed") {
+      return res.redirect("/guest/dashboard");
+    }
+
+    booking.review = {
+      rating: Math.min(5, Math.max(1, Number(rating) || 5)),
+      comment: (comment || "").trim(),
+    };
+    await booking.save();
+
+    // Automatically recalculate & update Asset averageRating
+    const reviewedBookings = await Booking.find({
+      asset: booking.asset,
+      bookingStatus: "completed",
+      "review.comment": { $ne: "" },
+    });
+
+    if (reviewedBookings.length > 0) {
+      const totalStars = reviewedBookings.reduce((sum, b) => sum + (b.review.rating || 5), 0);
+      const avg = Number((totalStars / reviewedBookings.length).toFixed(1));
+      await Asset.findByIdAndUpdate(booking.asset, {
+        averageRating: avg,
+        reviewCount: reviewedBookings.length,
+      });
+      console.log(`⭐ Asset Rating Updated: ${avg}/5 (${reviewedBookings.length} reviews)`);
+    }
+
+    res.redirect("/guest/dashboard");
+  } catch (err) {
+    res.status(500).send("Review Error: " + err.message);
   }
 });
 
