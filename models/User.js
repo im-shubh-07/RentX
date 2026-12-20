@@ -19,6 +19,10 @@ const userSchema = new mongoose.Schema(
       required: [true, "Please enter password"],
       minlength: 6,
     },
+    googleId: {
+      type: String,
+      default: "",
+    },
     phone: {
       type: String,
       default: "",

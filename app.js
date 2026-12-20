@@ -6,6 +6,7 @@ const fs = require("fs");
 const ejsMate = require("ejs-mate");
 const session = require("express-session");
 const MongoStore = require("connect-mongo");
+const passport = require("./config/passport.js");
 
 const User = require("./models/User.js");
 
@@ -45,6 +46,9 @@ app.use(session({
     ttl: 14 * 24 * 60 * 60, // 14 days
   }),
 }));
+
+app.use(passport.initialize());
+app.use(passport.session());
 
 // Global User Middleware
 app.use(async (req, res, next) => {

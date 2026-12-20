@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const bcrypt = require("bcryptjs");
+const passport = require("passport");
 const User = require("../models/User.js");
 const { isLoggedIn } = require("../middleware/auth.js");
 
@@ -88,6 +89,33 @@ router.post("/login", async (req, res) => {
     res.status(500).send("Login Error: " + err.message);
   }
 });
+
+// GOOGLE OAUTH LOGIN
+router.get("/auth/google", (req, res, next) => {
+  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+    return res.send("Google Sign-In abhi configure nahi hua hai. <a href='/login'>Back to Login</a>");
+  }
+  passport.authenticate("google", { scope: ["profile", "email"] })(req, res, next);
+});
+
+router.get(
+  "/auth/google/callback",
+  passport.authenticate("google", { failureRedirect: "/login" }),
+  (req, res) => {
+    req.session.userId = req.user._id;
+    req.session.role = req.user.role;
+
+    req.session.save(() => {
+      if (req.user.role === "admin") {
+        res.redirect("/admin/dashboard");
+      } else if (req.user.role === "host") {
+        res.redirect("/host/dashboard");
+      } else {
+        res.redirect("/assets");
+      }
+    });
+  }
+);
 
 // PROFILE
 router.get("/profile", isLoggedIn, async (req, res) => {
